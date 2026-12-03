@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import type { CSSProperties } from "react";
+import { publicAsset } from "@/lib/assets";
+import "@fontsource/prata/latin-400.css";
+import "@fontsource/prata/cyrillic-400.css";
+import "@fontsource/prata/cyrillic-ext-400.css";
+import "@fontsource-variable/noto-sans";
+import "@fontsource-variable/noto-sans-display";
+import "@fontsource-variable/inter";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Ginseng Essence Water — Beauty of Joseon",
+  description: "Корейські традиції. Сучасний догляд. Ginseng Essence Water — легка есенція з женьшенем для щоденного зволоження.",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const style = {
+    "--paper-image": `url("${publicAsset("figma/4cc96.png")}")`,
+  } as CSSProperties;
+  return <html lang="uk"><body style={style}>{children}</body></html>;
+}
