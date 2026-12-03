@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { publicAsset } from "@/lib/assets";
+import { ShopProvider } from "@/components/shop-provider";
 import "@fontsource/prata/latin-400.css";
 import "@fontsource/prata/cyrillic-400.css";
 import "@fontsource/prata/cyrillic-ext-400.css";
@@ -8,6 +9,7 @@ import "@fontsource-variable/noto-sans";
 import "@fontsource-variable/noto-sans-display";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import "./shop.css";
 
 export const metadata: Metadata = {
   title: "Ginseng Essence Water — Beauty of Joseon",
@@ -18,5 +20,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const style = {
     "--paper-image": `url("${publicAsset("figma/4cc96.png")}")`,
   } as CSSProperties;
-  return <html lang="uk"><body style={style}>{children}</body></html>;
+  return <html lang="uk"><body style={style}><ShopProvider>{children}</ShopProvider></body></html>;
 }

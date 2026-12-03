@@ -1,5 +1,6 @@
 import { MediaSlot } from "@/components/media-slot";
 import { publicAsset } from "@/lib/assets";
+import { Faq, FooterLinks, IngredientsButton, PurchaseControls, SiteHeader } from "@/components/landing-controls";
 
 const asset = (file: string) => publicAsset(`figma/${file}`);
 const ingredients = [
@@ -19,16 +20,7 @@ export default function Home() {
       <a className="skip-link" href="#ingredients">Перейти до складу</a>
       <section className="hero relative overflow-hidden" aria-labelledby="hero-title">
         <MediaSlot slot="hero" playOnce src="videos/hero.mp4" poster={publicAsset("videos/posters/hero.png")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
-        <header className="site-header">
-          <a className="brand" href="#top">Beauty of Joseon</a>
-          <div className="header-actions">
-            <span className="cart-placeholder" aria-label="Кошик — буде доступний на наступному етапі"><img src={asset("8ebff.svg")} alt="" width="24" height="24" /></span>
-            <details className="menu">
-              <summary aria-label="Відкрити навігацію"><img src={asset("02c85.svg")} alt="" width="25" height="16" /></summary>
-              <nav aria-label="Головна навігація"><a href="#story">Про есенцію</a><a href="#ingredients">Склад і дія</a><a href="#routine">Як користуватися</a><a href="#reviews">Відгуки</a><a href="#faq">Запитання</a></nav>
-            </details>
-          </div>
-        </header>
+        <SiteHeader />
         <div className="hero-copy page-inset">
           <h1 id="hero-title">Женьшень для шкіри</h1>
           <p className="hero-description">Легка есенція для щоденного<br />зволоження.</p>
@@ -55,7 +47,7 @@ export default function Home() {
             <h3>{item.title}</h3><p>{item.text}</p>
           </article>)}
         </div>
-        <span className="full-ingredients">Переглянути повний склад</span>
+        <IngredientsButton />
       </section>
 
       <section className="texture relative overflow-hidden" aria-labelledby="texture-title">
@@ -91,10 +83,7 @@ export default function Home() {
 
       <section id="faq" className="faq page-inset" aria-labelledby="faq-title">
         <h2 id="faq-title">Часті запитання</h2>
-        <div className="faq-list">{["Для якої шкіри?", "Чи замінює крем?", "Чи можна щодня?", "Як наносити есенцію?"].map((question, i) => <div className={`faq-row faq-row-${i + 1}`} key={question}>
-          <p>{question}</p><img src={asset("4e161.svg")} alt="" width="24" height="24" />
-          <img className="faq-divider" src={asset(i === 3 ? "fcfcd.svg" : "3fcb2.svg")} alt="" width="353" height="1" />
-        </div>)}</div>
+        <Faq />
       </section>
 
       <section id="purchase" className="purchase page-inset relative" aria-labelledby="purchase-title">
@@ -102,12 +91,11 @@ export default function Home() {
         <div className="purchase-art"><img className="purchase-botanical" src={asset("65820.png")} alt="" width="308" height="308" /><img className="purchase-bottle" src={asset("fc1fc.png")} alt="Beauty of Joseon Ginseng Essence Water, 150 мл" width="183" height="326" /></div>
         <h3 className="purchase-name">Ginseng Essence Water</h3>
         <p className="purchase-brand">Beauty of Joseon · 150 мл</p>
-        <div className="purchase-controls"><div><p className="quantity-label">Кількість</p><div className="quantity" aria-label="Кількість: 1"><span>−</span><span>1</span><span>+</span></div></div><p className="price">598 ₴</p></div>
-        <button className="cta purchase-cta" type="button" disabled>Додати в кошик</button>
+        <PurchaseControls />
         <div className="purchase-notes"><p>Доставку й оплату обереш під час оформлення.</p><p>Вартість доставки розраховується окремо.</p></div>
       </section>
 
-      <footer className="footer page-inset"><div className="footer-content"><p className="footer-brand">Beauty of Joseon</p><p className="footer-tagline">Корейські традиції. Сучасний догляд.</p><p className="footer-links">Доставка · Оплата · Повернення · Контакти</p><p className="copyright">© Beauty of Joseon</p></div></footer>
+      <footer className="footer page-inset"><div className="footer-content"><p className="footer-brand">Beauty of Joseon</p><p className="footer-tagline">Корейські традиції. Сучасний догляд.</p><FooterLinks /><p className="copyright">© Beauty of Joseon</p></div></footer>
     </main>
   );
 }

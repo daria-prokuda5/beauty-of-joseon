@@ -6,7 +6,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const results = [];
 const siteUrl = process.env.TEST_URL || 'http://127.0.0.1:3000/';
 try {
-  for (const width of [393, 320, 768, 1440]) {
+  for (const width of [393, 320, 375, 430, 768, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 852 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -34,16 +34,16 @@ try {
         images, posters, purchaseDisabled: document.querySelector('.purchase-cta').disabled,
       };
     });
-    if (response.status() !== 200 || errors.length || !report.paperLoaded || report.documentWidth > width || report.images.some(i => !i.loaded) || report.posters.some(p=>!p.loaded || p.hasSource || p.autoplay) || !report.purchaseDisabled) throw new Error(JSON.stringify({width,errors,report}));
+    if (response.status() !== 200 || errors.length || !report.paperLoaded || report.documentWidth > width || report.images.some(i => !i.loaded) || report.posters.some(p=>!p.loaded || p.hasSource || p.autoplay) || report.purchaseDisabled) throw new Error(JSON.stringify({width,errors,report}));
     if (width === 393) {
       if (report.height !== 6229) throw new Error(`Expected height 6229, got ${report.height}`);
       await page.locator('.hero-cta').click();
       if (await page.evaluate(() => location.hash) !== '#purchase') throw new Error('Purchase anchor failed');
       await page.goto(siteUrl);
       await page.evaluate(() => document.fonts.ready);
-      await page.locator('.menu summary').click();
-      if (!await page.locator('.menu nav').isVisible()) throw new Error('Menu did not open');
-      await page.locator('.menu summary').click();
+      await page.locator('.menu-trigger').click();
+      if (!await page.locator('.flow-menu-links').isVisible()) throw new Error('Menu did not open');
+      await page.locator('.close-flow').click();
     }
     if (width === 393 || width === 1440) await page.screenshot({path:`test-results/home-${width}.png`,fullPage:true});
     results.push({ status: response.status(), errors, ...report });
