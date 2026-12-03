@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { chromium } from '@playwright/test';
+import { mkdir, writeFile } from 'node:fs/promises';
+
+const siteUrl = process.env.TEST_URL || 'http://127.0.0.1:4173/beauty-of-joseon/';
+const prefix = new URL(siteUrl).pathname.replace(/\/$/, '');
+const slots = ['hero', 'ginseng', 'niacinamide', 'adenosine', 'texture'];
+const browser = await chromium.launch({ channel:'chrome', headless:true });
+const reports = [];
+const selector = slot => `video[data-video-slot="${slot}"]`;
+try {
+  for (const width of [393, 1440]) {
+    const page = await browser.newPage({viewport:{width,height:852}, reducedMotion:'no-preference'});
+    const errors = [];
+    page.on('pageerror', error=>errors.push(error.message));
+    page.on('response', response=>{ if(response.status()>=400) errors.push(`${response.status()} ${response.url()}`); });
+    await page.goto(siteUrl);
+    await page.waitForFunction(() => {
+      const hero = document.querySelector('[data-video-slot="hero"]');
+      return hero && !hero.paused && hero.currentTime > 0;
+    });
+    await page.evaluate(() => {
+      window.testHero = document.querySelector('[data-video-slot="hero"]');
+      window.heroReloads = 0;
+      window.testHero.addEventListener('loadstart',()=>window.heroReloads++);
+    });
+    const media = [];
+    for (const slot of slots) {
+      const video = page.locator(selector(slot));
+      await video.scrollIntoViewIfNeeded();
+      await page.waitForFunction(slot => {
+        const video = document.querySelector(`video[data-video-slot="${slot}"]`);
+        return !video.paused && video.currentTime > 0 && video.videoWidth > 0;
+      }, slot);
+      const info = await video.evaluate(video => {
+        const r = video.getBoundingClientRect();
+        return {src:video.getAttribute('src'), poster:video.poster, width:r.width, height:r.height,
+          intrinsicWidth:video.videoWidth, intrinsicHeight:video.videoHeight, fit:getComputedStyle(video).objectFit,
+          muted:video.muted, inline:video.playsInline, loop:video.loop, controls:video.controls};
+      });
+      assert.equal(info.src, `${prefix}/videos/${slot}.mp4`);
+      assert(info.muted && info.inline && info.loop && !info.controls);
+      if(width===393) {
+        const expected = slot==='hero' ? [393,852] : slot==='texture' ? [393,910] : [311,243];
+        assert.deepEqual([info.width,info.height],expected);
+      }
+      media.push({slot,...info});
+      if(slot!=='hero') {
+        await page.locator('footer').scrollIntoViewIfNeeded();
+        await page.waitForFunction(slot => document.querySelector(`video[data-video-slot="${slot}"]`).paused,slot);
+        const pausedAt = await video.evaluate(video=>video.currentTime);
+        await page.waitForTimeout(250);
+        assert(Math.abs(await video.evaluate(video=>video.currentTime)-pausedAt)<0.1);
+        await video.scrollIntoViewIfNeeded();
+        await page.waitForFunction(slot=>!document.querySelector(`video[data-video-slot="${slot}"]`).paused,slot);
+      }
+    }
+    const hero = await page.evaluate(()=>({same:window.testHero===document.querySelector('[data-video-slot="hero"]'),reloads:window.heroReloads,paused:window.testHero.paused}));
+    assert(hero.same && hero.reloads===0 && !hero.paused,JSON.stringify(hero));
+    for(const target of ['#hero-title','.hero-cta','#texture-title','.texture-cta']) {
+      await page.locator(target).scrollIntoViewIfNeeded();
+      assert(await page.locator(target).evaluate(el=> {
+        const r=el.getBoundingClientRect();
+        const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        return top===el || el.contains(top);
+      }),`Video overlays ${target}`);
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForFunction(()=>[...document.querySelectorAll('video')].every(v=>v.paused && !v.hasAttribute('src')));
+    assert.deepEqual(errors,[]);
+    reports.push({width,hero,media,errors,reducedMotionToggle:true});
+    await page.close();
+  }
+  const reduced = await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'});
+  const mp4Requests = [];
+  reduced.on('request',req=>{if(new URL(req.url()).pathname.endsWith('.mp4'))mp4Requests.push(req.url());});
+  await reduced.goto(siteUrl,{waitUntil:'networkidle'});
+  await reduced.locator('.texture').scrollIntoViewIfNeeded();
+  assert(await reduced.locator('video').evaluateAll(videos=>videos.every(v=>v.paused && !v.hasAttribute('src') && v.poster)));
+  assert.deepEqual(mp4Requests,[]);
+  await reduced.close();
+  await mkdir('test-results',{recursive:true});
+  await writeFile('test-results/videos.json',JSON.stringify(reports,null,2));
+  console.log('Video playback, visibility, basePath, geometry, overlays and reduced-motion checks passed.');
+} finally { await browser.close(); }

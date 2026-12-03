@@ -7,7 +7,7 @@ const results = [];
 const siteUrl = process.env.TEST_URL || 'http://127.0.0.1:3000/';
 try {
   for (const width of [393, 320, 768, 1440]) {
-    const page = await browser.newPage({ viewport: { width, height: 852 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width, height: 852 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => { if(response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });

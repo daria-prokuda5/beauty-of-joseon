@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
+    "prebuild": "node scripts/check-videos.mjs",
     "build": "next build",
     "start": "node scripts/serve-static.mjs",
     "typecheck": "tsc --noEmit"

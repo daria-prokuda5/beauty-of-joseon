@@ -18,7 +18,7 @@ export default function Home() {
     <main id="top">
       <a className="skip-link" href="#ingredients">Перейти до складу</a>
       <section className="hero relative overflow-hidden" aria-labelledby="hero-title">
-        <MediaSlot slot="hero" poster={asset("7728a.png")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
+        <MediaSlot slot="hero" src="videos/hero.mp4" poster={asset("7728a.png")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
         <header className="site-header">
           <a className="brand" href="#top">Beauty of Joseon</a>
           <div className="header-actions">
@@ -51,7 +51,7 @@ export default function Home() {
         <h2 id="ingredients-title" className="text-center">Склад і дія</h2>
         <div className="ingredient-grid">
           {ingredients.map(item => <article className="ingredient text-center" key={item.slot}>
-            <MediaSlot slot={item.slot} poster={asset(item.image)} label={item.title} />
+            <MediaSlot slot={item.slot} src={`videos/${item.slot}.mp4`} poster={asset(item.image)} label={item.title} />
             <h3>{item.title}</h3><p>{item.text}</p>
           </article>)}
         </div>
@@ -59,7 +59,7 @@ export default function Home() {
       </section>
 
       <section className="texture relative overflow-hidden" aria-labelledby="texture-title">
-        <MediaSlot slot="texture" poster={asset("9ac7c.png")} label="Легка водяниста текстура есенції" className="texture-media" />
+        <MediaSlot slot="texture" src="videos/texture.mp4" poster={asset("9ac7c.png")} label="Легка водяниста текстура есенції" className="texture-media" />
         <div className="texture-copy page-inset"><h2 id="texture-title">Легка водяниста текстура</h2><p>Розподіляється по шкірі<br />без відчуття важкості.</p></div>
         <a className="cta texture-cta" href="#purchase">Купити</a>
       </section>
