@@ -4,11 +4,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const siteUrl = process.env.TEST_URL || 'http://127.0.0.1:4173/beauty-of-joseon/';
 const prefix = new URL(siteUrl).pathname.replace(/\/$/, '');
-const slots = ['hero', 'ginseng', 'niacinamide', 'adenosine', 'texture'];
+const slots = ['hero', 'history', 'routine', 'ginseng', 'niacinamide', 'adenosine', 'texture'];
+const once = ['hero', 'history', 'routine'];
 const browser = await chromium.launch({ channel:'chrome', headless:true });
 const reports = [];
 const selector = slot => `video[data-video-slot="${slot}"]`;
 try {
+  await mkdir('test-results',{recursive:true});
   for (const width of [393, 1440]) {
     const page = await browser.newPage({viewport:{width,height:852}, reducedMotion:'no-preference'});
     const errors = [];
@@ -39,13 +41,25 @@ try {
           muted:video.muted, inline:video.playsInline, loop:video.loop, controls:video.controls};
       });
       assert.equal(info.src, `${prefix}/videos/${slot}.mp4`);
-      assert(info.muted && info.inline && info.loop && !info.controls);
+      assert(info.muted && info.inline && info.loop===!once.includes(slot) && !info.controls);
       if(width===393) {
-        const expected = slot==='hero' ? [393,852] : slot==='texture' ? [393,910] : [311,243];
-        assert.deepEqual([info.width,info.height],expected);
+        if(slot!=='history') {
+          const expected = slot==='hero' ? [393,852] : slot==='routine' ? [393,990] : slot==='texture' ? [393,910] : [311,243];
+          assert.deepEqual([info.width,info.height],expected);
+        }
       }
       media.push({slot,...info});
-      if(slot!=='hero') {
+      if(once.includes(slot)) {
+        await page.waitForFunction(slot=> {
+          const v=document.querySelector(`video[data-video-slot="${slot}"]`);
+          return v.paused && Math.abs(v.duration-v.currentTime)<.1;
+        },slot,{timeout:20000});
+        await page.locator('footer').scrollIntoViewIfNeeded();
+        await video.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        assert(await video.evaluate(v=>v.paused && Math.abs(v.duration-v.currentTime)<.1),`${slot} restarted after completion`);
+        if(width===393) await page.locator(slot==='hero'?'.hero':slot==='history'?'#story':'#routine').screenshot({path:`test-results/${slot}-completed-393.png`});
+      } else {
         await page.locator('footer').scrollIntoViewIfNeeded();
         await page.waitForFunction(slot => document.querySelector(`video[data-video-slot="${slot}"]`).paused,slot);
         const pausedAt = await video.evaluate(video=>video.currentTime);
@@ -56,7 +70,13 @@ try {
       }
     }
     const hero = await page.evaluate(()=>({same:window.testHero===document.querySelector('[data-video-slot="hero"]'),reloads:window.heroReloads,paused:window.testHero.paused}));
-    assert(hero.same && hero.reloads===0 && !hero.paused,JSON.stringify(hero));
+    assert(hero.same && hero.reloads===0 && hero.paused,JSON.stringify(hero));
+    if(width===393) {
+      const captions=await page.locator('.routine-step p').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().top-el.closest('section').getBoundingClientRect().top));
+      assert.deepEqual(captions,[323,600,890]);
+      assert.equal(await page.locator('.routine-step img').count(),0);
+      assert.equal(await page.locator('#routine video').count(),1);
+    }
     for(const target of ['#hero-title','.hero-cta','#texture-title','.texture-cta']) {
       await page.locator(target).scrollIntoViewIfNeeded();
       assert(await page.locator(target).evaluate(el=> {

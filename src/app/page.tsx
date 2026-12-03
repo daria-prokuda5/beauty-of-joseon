@@ -18,7 +18,7 @@ export default function Home() {
     <main id="top">
       <a className="skip-link" href="#ingredients">Перейти до складу</a>
       <section className="hero relative overflow-hidden" aria-labelledby="hero-title">
-        <MediaSlot slot="hero" src="videos/hero.mp4" poster={asset("7728a.png")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
+        <MediaSlot slot="hero" playOnce src="videos/hero.mp4" poster={publicAsset("videos/posters/hero.png")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
         <header className="site-header">
           <a className="brand" href="#top">Beauty of Joseon</a>
           <div className="header-actions">
@@ -38,8 +38,8 @@ export default function Home() {
       </section>
 
       <section id="story" className="story paper relative overflow-hidden" aria-labelledby="story-title">
+        <div className="history-art"><MediaSlot slot="history" playOnce src="videos/history.mp4" poster={publicAsset("videos/posters/history.png")} label="Ілюстрація женьшеню та есенції" className="history-media" /></div>
         <h2 id="story-title">Женьшень у Кореї<br />цінують століттями</h2>
-        <div className="story-art"><img src={asset("be16c.png")} alt="Ілюстрація женьшеню та есенції" width="375" height="412" /></div>
         <img className="old-bracket" src={asset("46c8d.svg")} alt="" width="24" height="42" />
         <p className="old-root">Старий корінь</p>
         <img className="new-bracket" src={asset("599bb.svg")} alt="" width="23.1534" height="41.6283" />
@@ -65,14 +65,17 @@ export default function Home() {
       </section>
 
       <section id="routine" className="routine paper relative overflow-hidden" aria-labelledby="routine-title">
+        <div className="routine-composition">
+        <MediaSlot slot="routine" playOnce src="videos/routine.mp4" poster={publicAsset("videos/posters/routine.png")} label="Три кроки нанесення есенції" className="routine-media" />
         <h2 id="routine-title">Як користуватися есенцією</h2>
         <ol className="routine-steps">
-          <li className="routine-step step-one"><img src={asset("21e72.png")} alt="Очищення шкіри обличчя" width="272" height="210" /><p>Очисти шкіру</p></li>
-          <li className="routine-step step-two"><img src={asset("85d49.png")} alt="Нанесення есенції на долоню" width="242" height="162" /><p>Нанеси кілька крапель долонями або диском</p></li>
-          <li className="routine-step step-three"><img src={asset("3414c.png")} alt="Завершення щоденного догляду" width="228" height="189" /><p>Заверши догляд кремом.<br />Вранці нанеси SPF.</p></li>
+          <li className="routine-step step-one"><p>Очисти шкіру</p></li>
+          <li className="routine-step step-two"><p>Нанеси кілька крапель долонями або диском</p></li>
+          <li className="routine-step step-three"><p>Заверши догляд кремом.<br />Вранці нанеси SPF.</p></li>
         </ol>
         <img className="routine-line line-one" src={asset("70188.svg")} alt="" width="149.628" height="260.566" />
         <img className="routine-line line-two" src={asset("12b84.svg")} alt="" width="156.638" height="262.517" />
+        </div>
       </section>
 
       <section id="reviews" className="reviews" aria-labelledby="reviews-title">

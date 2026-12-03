@@ -46,6 +46,8 @@ h1 { font-size:30px; line-height:36px; min-height:48px; }
 .story h2 { position:relative; z-index:1; padding:14px 20px 0; color:#000; }
 .story-art { position:absolute; top:40px; left:calc(50% - 228.5px); width:443.563px; height:473.231px; display:flex; align-items:center; justify-content:center; }
 .story-art img { width:375px; height:412px; object-fit:cover; transform:rotate(10.46deg); }
+.history-art { position:absolute; inset:0; overflow:hidden; }
+.history-media { transform:scale(1.12); }
 .old-root,.new-formula { position:absolute; font-size:16px; line-height:22px; }
 .old-root { left:46px; top:153px; }
 .new-formula { left:calc(50% + 11.5px); top:430px; color:#000; }
@@ -66,6 +68,8 @@ h1 { font-size:30px; line-height:36px; min-height:48px; }
 .texture p { margin-top:6px; color:var(--muted); line-height:normal; }
 .texture-cta { width:183px; position:absolute; bottom:40px; left:50%; transform:translateX(-50%); }
 .routine { height:990px; background-size:calc(100% + 58px) 100%; }
+.routine-composition { position:relative; width:100%; height:990px; margin-inline:auto; }
+.routine-media { position:absolute; inset:0; }
 .routine h2 { position:absolute; top:20px; left:20px; width:353px; max-width:calc(100% - 40px); }
 .routine-steps { margin:0; padding:0; list-style:none; }
 .routine-step { position:absolute; }
@@ -150,6 +154,7 @@ h1 { font-size:30px; line-height:36px; min-height:48px; }
   .story { height:595px; }
   .story h2 { padding:80px 8% 0; }
   .story-art { left:52%; top:45px; }
+  .history-art { inset:auto; left:52%; top:45px; width:393px; height:530px; }
   .old-root { left:57%; top:145px; }
   .old-bracket { left:55%; top:120px; }
   .new-formula { left:74%; top:440px; }
@@ -166,13 +171,7 @@ h1 { font-size:30px; line-height:36px; min-height:48px; }
   .texture h2 { font-size:40px; line-height:1.3; height:auto; }
   .texture p { margin-top:24px; font-size:16px; line-height:25px; }
   .texture-cta { left:max(40px,calc((100% - 1040px)/2)); top:360px; transform:none; }
-  .routine { height:620px; }
-  .routine h2 { position:static; text-align:center; width:auto; max-width:none; padding:60px 20px 0; }
-  .routine-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; max-width:1040px; margin:70px auto 0; padding:0 30px; }
-  .routine-step { position:static; display:flex; flex-direction:column; align-items:center; }
-  .routine-step img { width:100%; height:210px; object-fit:contain; }
-  .routine-step p { position:static; margin-top:24px; text-align:center; max-width:230px; width:auto; }
-  .routine-line { display:none; }
+  .routine-composition { width:393px; }
   .reviews { height:auto; padding:60px 8% 50px; }
   .reviews h2,.swipe-hint { margin-left:0; }
   .review-track { padding:0; margin-top:24px; }
