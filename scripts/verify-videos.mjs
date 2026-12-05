@@ -75,15 +75,19 @@ try {
       const captions=await page.locator('.routine-step p').evaluateAll(elements=>elements.map(el=>{const board=el.closest('.routine-composition').getBoundingClientRect();return Math.round((el.getBoundingClientRect().top-board.top)/(board.height/990));}));
       assert.deepEqual(captions,[323,600,890]);
       assert.equal(await page.locator('.routine-step img').count(),0);
-      assert.equal(await page.locator('#routine video').count(),1);
+      assert.equal(await page.locator('#routine video').count(),0);
+      assert.equal(await page.locator('#routine canvas').count(),1);
     }
     for(const target of ['#hero-title','.hero-cta','#texture-title','.texture-cta']) {
       await page.locator(target).scrollIntoViewIfNeeded();
-      assert(await page.locator(target).evaluate(el=> {
+      // ScrollTrigger releases its pin on the next animation frame. Wait for
+      // that visible result before hit testing a section outside the pin.
+      await page.waitForFunction(selector=> {
+        const el=document.querySelector(selector);
         const r=el.getBoundingClientRect();
         const top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
         return top===el || el.contains(top);
-      }),`Video overlays ${target}`);
+      },target,{timeout:3000});
     }
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.waitForFunction(()=>[...document.querySelectorAll('video')].every(v=>v.paused && !v.hasAttribute('src')));

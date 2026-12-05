@@ -46,29 +46,10 @@ await page.locator('.hero-cta').click();
 await expect(page.locator('.flow-cart .quantity output')).toHaveText('2');
 await page.keyboard.press('Escape');
 await page.waitForFunction(()=>{const v=document.querySelector('[data-video-slot="hero"]');return v.ended&&v.paused;},null,{timeout:20000});
-const data=await page.locator('#routine').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,travel:parseFloat(getComputedStyle(el).getPropertyValue('--routine-travel'))}));
-const media=page.locator('[data-video-slot="routine"]');
-await media.evaluate(v=>{v.dataset.loads='0';v.addEventListener('loadstart',()=>v.dataset.loads=String(+v.dataset.loads+1));});
-const frames=[];
-for(const progress of [0,.25,.5,.75,1,.66,.33,0]){
-await page.evaluate(y=>scrollTo(0,y),data.top+data.travel*progress);
-await page.waitForFunction(p=>{const v=document.querySelector('[data-video-slot="routine"]');return v.duration>0&&!v.seeking&&Math.abs(v.currentTime-p*(v.duration-.04))<.15;},progress,{timeout:20000});
-const state=await media.evaluate(v=>({time:v.currentTime,duration:v.duration,paused:v.paused,autoplay:v.autoplay,loop:v.loop,loads:v.dataset.loads}));
-assert(state.paused&&!state.autoplay&&!state.loop&&state.loads==='0');frames.push({progress,...state});
-if(progress===.75&&width===393)await page.screenshot({path:`test-results/motion/${name}-pinned-393.png`});
-}
-await page.waitForTimeout(300);
-assert((await media.evaluate(v=>v.currentTime))<.15);
-const captions=await page.locator('.routine-step p').evaluateAll(nodes=>nodes.map(el=>{const board=el.closest('.routine-composition').getBoundingClientRect();return Math.round((el.getBoundingClientRect().y-board.y)/(board.height/990));}));
-assert.deepEqual(captions,[323,600,890]);
-await page.evaluate(y=>scrollTo(0,y),data.top+data.travel);
-await page.waitForFunction(()=>{const v=document.querySelector('[data-video-slot="routine"]');return !v.seeking&&v.currentTime>v.duration-.2;});
-if(width===393)await page.locator('.routine-pin').screenshot({path:`test-results/motion/${name}-final-393.png`});
 await page.emulateMedia({reducedMotion:'reduce'});
 await expect(page.locator('#routine')).not.toHaveClass(/scrub-active/);
-await expect(media).not.toHaveAttribute('src');
 assert.equal(await page.locator('#routine').evaluate(el=>el.getBoundingClientRect().height),990);
-reports.push({browser:name,width,reveal,frames,captions});console.log(`${name} ${width}px: reveal, no duplicate cart, forward/reverse scrub, pause and reduced motion passed`);
+reports.push({browser:name,width,reveal});console.log(`${name} ${width}px: reveal, no duplicate cart, single Hero playback and reduced motion passed`);
 await page.close();
 }
 const failure=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'no-preference'});

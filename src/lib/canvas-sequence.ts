@@ -1,0 +1,118 @@
+import {publicAsset} from './assets';
+import manifest from './routine-sequence.json';
+
+type Frame={source:CanvasImageSource;width:number;height:number;release:()=>void};
+const CONCURRENCY=2;
+
+/** At most 8 cached + 2 in-flight images; compressed HTTP cache is separate. */
+export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:()=>void,onReset:()=>void){
+  let context:CanvasRenderingContext2D|null;
+  try{context=canvas.getContext('2d',{alpha:false});}catch{return null;}
+  if(!context)return null;
+  const cache=new Map<number,Frame>();
+  const pending=new Map<number,AbortController>();
+  const attempts=new Map<number,number>();
+  let target=0,direction=1,drawn=-1,raf=0,retry=0,enabled=false,disposed=false;
+
+  function diagnostics(){
+    canvas.dataset.cached=String(cache.size);
+    canvas.dataset.pending=String(pending.size);
+    canvas.dataset.target=String(target);
+  }
+  function neighbours(){
+    return [0,direction,-direction,2*direction,-2*direction,3*direction,-3*direction,4*direction]
+      .map(offset=>target+offset).filter((index,i,all)=>index>=0&&index<manifest.frameCount&&all.indexOf(index)===i);
+  }
+  function evict(){
+    const keep=new Set(neighbours());
+    for(const [index,frame] of cache)if(!keep.has(index)){frame.release();cache.delete(index);}
+    diagnostics();
+  }
+  function render(){
+    raf=0;
+    if(disposed)return;
+    const frame=cache.get(target);
+    if(!frame||drawn===target)return; // Keep the previous pixels while loading.
+    const scale=Math.max(canvas.width/frame.width,canvas.height/frame.height);
+    const width=frame.width*scale,height=frame.height*scale;
+    // Same cover composition as the source section; no watermark clipping.
+    try{
+      context!.drawImage(frame.source,(canvas.width-width)/2,(canvas.height-height)/2,width,height);
+      drawn=target;canvas.dataset.frame=String(drawn);onDraw();
+    }catch{onError();}
+  }
+  function schedule(){if(!raf&&!disposed)raf=requestAnimationFrame(render);}
+  async function decode(blob:Blob,signal:AbortSignal):Promise<Frame>{
+    if(typeof createImageBitmap==='function'){
+      try{
+        const bitmap=await createImageBitmap(blob);
+        return {source:bitmap,width:bitmap.width,height:bitmap.height,release:()=>bitmap.close()};
+      }catch(error){if(signal.aborted)throw error;}
+    }
+    // Safari versions without createImageBitmap can decode a bounded <img> cache.
+    const url=URL.createObjectURL(blob),image=new Image();
+    const abort=()=>{image.src='';};
+    signal.addEventListener('abort',abort,{once:true});
+    try{
+      image.src=url;await image.decode();
+      return {source:image,width:image.naturalWidth,height:image.naturalHeight,release:()=>{image.src='';}};
+    }finally{URL.revokeObjectURL(url);signal.removeEventListener('abort',abort);}
+  }
+  async function load(index:number){
+    const controller=new AbortController();
+    pending.set(index,controller);diagnostics();
+    let timedOut=false;
+    const timeout=window.setTimeout(()=>{timedOut=true;controller.abort();},6000);
+    let frame:Frame|undefined;
+    try{
+      const response=await fetch(publicAsset(`images/routine-sequence/frame-${String(index+1).padStart(3,'0')}.webp`),{signal:controller.signal});
+      if(!response.ok)throw new Error(`Frame ${index}: HTTP ${response.status}`);
+      frame=await decode(await response.blob(),controller.signal);
+      if(disposed||!enabled||controller.signal.aborted||!neighbours().includes(index)){frame.release();return;}
+      cache.set(index,frame);evict();schedule();
+    }catch{
+      if(!disposed&&enabled&&(!controller.signal.aborted||timedOut)){
+        attempts.set(index,(attempts.get(index)||0)+1);
+        if(index===target){
+          if((attempts.get(index)||0)>=2)onError();
+          else {clearTimeout(retry);retry=window.setTimeout(()=>{retry=0;pump();},500);}
+        }
+      }
+    }finally{
+      clearTimeout(timeout);pending.delete(index);diagnostics();pump();
+    }
+  }
+  function pump(){
+    if(disposed||!enabled)return;
+    for(const index of neighbours()){
+      if(pending.size>=CONCURRENCY)break;
+      if(cache.has(index)||pending.has(index)||(attempts.get(index)||0)>=(index===target?2:1))continue;
+      if(index===target&&retry)continue;
+      void load(index);
+    }
+  }
+  function suspend(){
+    enabled=false;clearTimeout(retry);retry=0;
+    for(const controller of pending.values())controller.abort();
+    for(const frame of cache.values())frame.release();
+    cache.clear();diagnostics();
+  }
+  return {
+    seek(progress:number){
+      const next=Math.round(Math.max(0,Math.min(1,progress))*(manifest.frameCount-1));
+      if(next!==target){direction=next>target?1:-1;target=next;clearTimeout(retry);retry=0;}
+      const keep=new Set(neighbours());
+      for(const [index,controller] of pending)if(!keep.has(index))controller.abort();
+      evict();schedule();pump();
+    },
+    activate(){enabled=true;schedule();pump();},
+    suspend,
+    resize(){
+      const dpr=Math.min(window.devicePixelRatio||1,1.5);
+      const width=Math.min(manifest.width,Math.round(canvas.clientWidth*dpr));
+      const height=Math.round(width*990/canvas.clientWidth);
+      if(canvas.width!==width||canvas.height!==height){onReset();canvas.width=width;canvas.height=height;drawn=-1;schedule();}
+    },
+    destroy(){disposed=true;cancelAnimationFrame(raf);suspend();canvas.width=1;canvas.height=1;},
+  };
+}
