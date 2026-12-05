@@ -37,7 +37,7 @@ try {
     if (response.status() !== 200 || errors.length || !report.paperLoaded || report.documentWidth > width || report.images.some(i => !i.loaded) || report.posters.some(p=>!p.loaded || p.hasSource || p.autoplay) || report.purchaseDisabled) throw new Error(JSON.stringify({width,errors,report}));
     if (width === 393) {
       if (report.sections.map(section=>section.name).join(',') !== 'hero,story,ingredients,texture,routine,reviews,faq,purchase,footer') throw new Error('Landing section order changed');
-      await page.locator('.hero-cta').click();
+      await page.locator('.texture-cta').click();
       if (await page.evaluate(() => location.hash) !== '#purchase') throw new Error('Purchase anchor failed');
       await page.goto(siteUrl);
       await page.evaluate(() => document.fonts.ready);

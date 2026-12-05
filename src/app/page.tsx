@@ -1,6 +1,8 @@
+import { Hero } from "@/components/hero";
+import { Routine } from "@/components/routine";
 import { MediaSlot } from "@/components/media-slot";
 import { publicAsset } from "@/lib/assets";
-import { Faq, FooterLinks, IngredientsButton, PurchaseControls, SiteHeader } from "@/components/landing-controls";
+import { Faq, FooterLinks, IngredientsButton, PurchaseControls } from "@/components/landing-controls";
 
 const asset = (file: string) => publicAsset(`figma/${file}`);
 const ingredients = [
@@ -18,16 +20,7 @@ export default function Home() {
   return (
     <main id="top">
       <a className="skip-link" href="#ingredients">Перейти до складу</a>
-      <section className="hero relative overflow-hidden" aria-labelledby="hero-title">
-        <MediaSlot slot="hero" playOnce src="videos/hero.mp4" poster={publicAsset("videos/posters/hero.png")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
-        <SiteHeader />
-        <div className="hero-copy page-inset">
-          <h1 id="hero-title">Женьшень для шкіри</h1>
-          <p className="hero-description">Легка есенція для щоденного<br />зволоження.</p>
-          <p className="product-identity">Ginseng Essence Water · 150 мл</p>
-        </div>
-        <a className="cta hero-cta" href="#purchase">Купити</a>
-      </section>
+      <Hero />
 
       <section id="story" className="story paper relative overflow-hidden" aria-labelledby="story-title">
         <div className="history-art"><MediaSlot slot="history" playOnce src="videos/history.mp4" poster={publicAsset("videos/posters/history.png")} label="Ілюстрація женьшеню та есенції" className="history-media" /></div>
@@ -56,19 +49,7 @@ export default function Home() {
         <a className="cta texture-cta" href="#purchase">Купити</a>
       </section>
 
-      <section id="routine" className="routine paper relative overflow-hidden" aria-labelledby="routine-title">
-        <div className="routine-composition">
-        <MediaSlot slot="routine" playOnce src="videos/routine.mp4" poster={publicAsset("videos/posters/routine.png")} label="Три кроки нанесення есенції" className="routine-media" />
-        <h2 id="routine-title">Як користуватися есенцією</h2>
-        <ol className="routine-steps">
-          <li className="routine-step step-one"><p>Очисти шкіру</p></li>
-          <li className="routine-step step-two"><p>Нанеси кілька крапель долонями або диском</p></li>
-          <li className="routine-step step-three"><p>Заверши догляд кремом.<br />Вранці нанеси SPF.</p></li>
-        </ol>
-        <img className="routine-line line-one" src={asset("70188.svg")} alt="" width="149.628" height="260.566" />
-        <img className="routine-line line-two" src={asset("12b84.svg")} alt="" width="156.638" height="262.517" />
-        </div>
-      </section>
+      <Routine />
 
       <section id="reviews" className="reviews" aria-labelledby="reviews-title">
         <h2 id="reviews-title">Відгуки покупців</h2><p className="swipe-hint">Гортай →</p>

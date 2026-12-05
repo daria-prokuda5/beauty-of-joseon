@@ -43,7 +43,7 @@ try {
       await page.locator('.review-track').evaluate(el=>el.scrollBy({left:318,behavior:'instant'}));
       assert(await page.locator('.review-track').evaluate(el=>el.scrollLeft>0));
     }
-    await page.locator('.hero-cta').click();
+    await page.locator('.texture-cta').click();
     assert.equal(new URL(page.url()).hash,'#purchase');
     const selected=page.locator('.purchase-controls .quantity');
     await expect(selected.getByRole('button',{name:'Зменшити: Кількість товару',exact:true})).toBeDisabled();

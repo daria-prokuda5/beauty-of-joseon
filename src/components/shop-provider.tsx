@@ -8,7 +8,7 @@ const panels = ["menu", "cart", "contacts", "delivery", "payment", "review", "co
 type Panel = typeof panels[number];
 const hashPanel = () => { const hash = window.location.hash.slice(1); return panels.includes(hash as Panel) ? hash as Panel : null; };
 const steps: Panel[] = ["contacts", "delivery", "payment", "review"];
-type Shop = { count:number; selected:number; setSelected:(value:number)=>void; add:()=>void; open:(panel:Panel)=>void; go:(section:string)=>void };
+type Shop = { count:number; selected:number; setSelected:(value:number)=>void; add:()=>void; buyNow:()=>void; open:(panel:Panel)=>void; go:(section:string)=>void };
 const Context = createContext<Shop | null>(null);
 export function useShop() { const value=useContext(Context); if(!value) throw new Error("ShopProvider is missing"); return value; }
 
@@ -30,7 +30,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   function open(next:Panel, replace=false) {
     if (!hashPanel()) {origin.current=window.location.hash.slice(1)||"top";originScroll.current=window.scrollY;}
     if(replace) { window.history.replaceState(null,"",`#${next}`); setPanel(next); }
-    else if(window.location.hash!==`#${next}`) window.location.hash=next;
+    else if(window.location.hash!==`#${next}`) {window.history.pushState(null,"",`#${next}`);setPanel(next);}
     else setPanel(next);
   }
   function go(section:string) {
@@ -47,6 +47,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   };
   const setSelected=(value:number)=>setSelectedState(quantity(value));
   const add=()=> { setCount(value=>quantity(value+selected)); setAnnouncement("Товар додано в кошик"); open("cart"); };
+  const buyNow=()=>{setCount(value=>value>0?value:1);open("cart");};
   const update=(key:keyof Draft,value:string|boolean)=> {setDraft(old=>({...old,[key]:value}));setErrors(old=>{const next={...old};delete next[key];return next;});};
 
   useEffect(()=>{
@@ -133,7 +134,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     </div>
   </div>;
 
-  return <Context.Provider value={{count,selected,setSelected,add,open,go}}>
+  return <Context.Provider value={{count,selected,setSelected,add,buyNow,open,go}}>
     {children}
     <span className="sr-only" role="status">{announcement}</span>
     <dialog ref={dialog} className="flow-dialog" aria-labelledby="flow-title" onCancel={event=>{event.preventDefault();close();}}

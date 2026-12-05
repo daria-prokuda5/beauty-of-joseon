@@ -4,8 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const siteUrl = process.env.TEST_URL || 'http://127.0.0.1:4173/beauty-of-joseon/';
 const prefix = new URL(siteUrl).pathname.replace(/\/$/, '');
-const slots = ['hero', 'history', 'routine', 'ginseng', 'niacinamide', 'adenosine', 'texture'];
-const once = ['hero', 'history', 'routine'];
+const slots = ['hero', 'history', 'ginseng', 'niacinamide', 'adenosine', 'texture'];
+const once = ['hero', 'history'];
 const browser = await chromium.launch({ channel:'chrome', headless:true });
 const reports = [];
 const selector = slot => `video[data-video-slot="${slot}"]`;
@@ -40,7 +40,7 @@ try {
           intrinsicWidth:video.videoWidth, intrinsicHeight:video.videoHeight, fit:getComputedStyle(video).objectFit,
           muted:video.muted, inline:video.playsInline, loop:video.loop, controls:video.controls};
       });
-      assert.equal(info.src, `${prefix}/videos/${slot}.mp4`);
+      assert.equal(info.src, `${prefix}/videos/${slot==='hero'?'kling_20261206_VIDEO_Create_a_s_1319_0':slot}.mp4`);
       assert(info.muted && info.inline && info.loop===!once.includes(slot) && !info.controls);
       if(width===393) {
         if(slot!=='history') {
@@ -72,7 +72,7 @@ try {
     const hero = await page.evaluate(()=>({same:window.testHero===document.querySelector('[data-video-slot="hero"]'),reloads:window.heroReloads,paused:window.testHero.paused}));
     assert(hero.same && hero.reloads===0 && hero.paused,JSON.stringify(hero));
     if(width===393) {
-      const captions=await page.locator('.routine-step p').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().top-el.closest('section').getBoundingClientRect().top));
+      const captions=await page.locator('.routine-step p').evaluateAll(elements=>elements.map(el=>{const board=el.closest('.routine-composition').getBoundingClientRect();return Math.round((el.getBoundingClientRect().top-board.top)/(board.height/990));}));
       assert.deepEqual(captions,[323,600,890]);
       assert.equal(await page.locator('.routine-step img').count(),0);
       assert.equal(await page.locator('#routine video').count(),1);

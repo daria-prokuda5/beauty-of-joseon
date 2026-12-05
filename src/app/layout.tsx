@@ -11,6 +11,7 @@ import "@fontsource-variable/inter";
 import "./tokens.css";
 import "./globals.css";
 import "./shop.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "Ginseng Essence Water — Beauty of Joseon",
