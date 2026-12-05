@@ -84,11 +84,15 @@ h1 { font-size:30px; line-height:36px; min-height:48px; }
 .line-one { left:28.5px; top:351px; }
 .line-two { left:calc(50% + 7.5px); top:644px; }
 .reviews { padding:var(--space-8) 0; }
-.reviews h2,.swipe-hint { margin-left:20px; }
-.swipe-hint { margin-top:9px; color:var(--muted); font-size:12px; line-height:19px; }
-.review-track { display:flex; gap:var(--space-3); overflow-x:auto; scrollbar-width:none; padding:0 20px; margin-top:var(--space-6); scroll-snap-type:x mandatory; }
+.reviews h2 { margin-left:20px; }
+.review-track { --review-width:min(306px,calc(100vw - 64px)); display:flex; gap:var(--space-3); overflow-x:auto; scrollbar-width:none; padding:0 calc((100% - var(--review-width))/2); margin-top:var(--space-6); scroll-snap-type:x mandatory; overscroll-behavior-x:contain; }
 .review-track::-webkit-scrollbar { display:none; }
-.review { width:306px; min-height:154px; flex:none; padding:var(--space-4); border:1px solid var(--color-border); background:var(--color-surface); border-radius:4px; scroll-snap-align:center; }
+.review { width:var(--review-width); min-height:154px; flex:none; padding:var(--space-4); border:1px solid var(--color-border); background:var(--color-surface); border-radius:4px; scroll-snap-align:center; transform:scale(.95); opacity:.75; transition:transform 350ms ease,opacity 350ms ease; }
+.review[data-active="true"] { transform:scale(1); opacity:1; }
+.review:focus-visible { outline-offset:-3px; }
+@media (prefers-reduced-motion:reduce) {
+  .review,.review[data-active="true"] { transform:none; transition:none; }
+}
 .review-person { display:flex; align-items:center; gap:5px; }
 .avatar { position:relative; width:30px; height:30px; }
 .avatar span { position:absolute; inset:0; display:grid; place-items:center; color:var(--color-on-primary); font-size:16px; font-weight:500; }
@@ -172,9 +176,8 @@ h1 { font-size:30px; line-height:36px; min-height:48px; }
   .texture-cta { left:max(40px,calc((100% - 1040px)/2)); top:360px; transform:none; }
   .routine-composition { width:393px; }
   .reviews { height:auto; padding:60px 8% 50px; }
-  .reviews h2,.swipe-hint { margin-left:0; }
-  .review-track { padding:0; margin-top:24px; }
-  .review { width:calc(50% - 6px); height:154px; }
+  .reviews h2 { margin-left:0; }
+  .review-track { --review-width:clamp(306px,40vw,480px); }
   .faq { max-width:760px; margin:auto; }
   .faq-divider { width:100%; }
   .purchase { width:393px; margin:auto; }

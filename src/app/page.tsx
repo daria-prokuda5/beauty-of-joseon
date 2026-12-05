@@ -1,5 +1,6 @@
 import { Hero } from "@/components/hero";
 import { Routine } from "@/components/routine";
+import { Reviews } from "@/components/reviews";
 import { MediaSlot } from "@/components/media-slot";
 import { publicAsset } from "@/lib/assets";
 import { Faq, FooterLinks, IngredientsButton, PurchaseControls } from "@/components/landing-controls";
@@ -52,14 +53,8 @@ export default function Home() {
       <Routine />
 
       <section id="reviews" className="reviews" aria-labelledby="reviews-title">
-        <h2 id="reviews-title">Відгуки покупців</h2><p className="swipe-hint">Гортай →</p>
-        <div className="review-track" tabIndex={0} aria-label="Відгуки покупців, гортайте горизонтально">
-          {reviews.map(review => <article className="review" key={review.name}>
-            <div className="review-person"><span className="avatar"><img src={asset("401b2.svg")} alt="" width="30" height="30" /><span>{review.initial}</span></span><h3>{review.name}</h3></div>
-            <img className="stars" src={asset(review.stars)} alt={review.rating} width="90" height="13" />
-            <p>{review.text}</p>
-          </article>)}
-        </div>
+        <h2 id="reviews-title">Відгуки покупців</h2>
+        <Reviews reviews={reviews} />
       </section>
 
       <section id="faq" className="faq page-inset" aria-labelledby="faq-title">

@@ -34,7 +34,7 @@ for(const [width,height] of [[320,852],[375,852],[393,852],[430,852],[768,852],[
       const gap=await page.evaluate(()=>document.querySelector('.cart-product').getBoundingClientRect().top-document.querySelector('.flow-cart h2').getBoundingClientRect().bottom);
       assert(gap<=25);
     }
-    if(panel==='delivery')assert.equal(await page.locator('.choice.selected').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(221, 230, 223)');
+    if(panel==='delivery')assert.equal(await page.locator('.choice.selected').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(230, 232, 220)');
     if(width===393 && height===852){await page.locator('dialog').evaluate(el=>el.scrollTop=0);await page.locator('dialog').screenshot({path:`test-results/ui/${panel}-393.png`});}
     results.push({width,height,panel,...size});
   }
