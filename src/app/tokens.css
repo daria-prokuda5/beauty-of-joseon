@@ -1,0 +1,32 @@
+:root {
+  --color-bg: #F6F7F3;
+  --color-surface: #FFFFFF;
+  --color-surface-soft: #DDE6DF;
+  --color-border: #D3D9D2;
+  --color-text: #1B201E;
+  --color-text-muted: #5A635E;
+  --color-primary: #2E4A40;
+  --color-primary-hover: #223930;
+  --color-on-primary: #FFFFFF;
+  --color-accent: #B0382F;
+  --color-backdrop: #1B201E59;
+  /* These colors belong to the original media, not the UI palette. */
+  --color-media-bg: #f3e7d9;
+  --color-film-bg: #f2e8dd;
+  --color-media-matte: #eee2d1;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --button-height: 54px;
+  --control-height: 50px;
+  --header-height: 64px;
+  --ink: var(--color-text);
+  --muted: var(--color-text-muted);
+  --cream: var(--color-bg);
+  --brown: var(--color-primary);
+  --rule: var(--color-border);
+}

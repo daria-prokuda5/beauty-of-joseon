@@ -7,7 +7,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true});
 const reports=[];
 await mkdir('test-results/shop',{recursive:true});
 try {
-  for(const width of [320,375,393,430,768,1440]) {
+  for(const width of [320,375,393,430,768,1024,1440]) {
     const context=await browser.newContext({viewport:{width,height:852},hasTouch:width<600,isMobile:width<600,reducedMotion:'reduce'});
     const page=await context.newPage();
     const errors=[];const mutations=[];
@@ -114,6 +114,9 @@ try {
     await page.getByRole('radio',{name:/Оплата при отриманні/}).check();
     await page.getByRole('button',{name:'Повернутися до перевірки',exact:true}).click();
     if(width===393)await page.locator('dialog').screenshot({path:'test-results/shop/review-393.png'});
+    await page.locator('dialog').evaluate(el=>{el.scrollTop=el.scrollHeight;});
+    const header=await page.locator('.flow-header').boundingBox();
+    assert(header.y>=0 && header.y+header.height<=852,'Checkout header is clipped while scrolling');
     await page.getByRole('button',{name:'Підтвердити замовлення',exact:true}).click();
     await expect(page.locator('.demo-complete')).toContainText('Замовлення не надіслано магазину. Оплату не виконано.');
     assert.deepEqual(mutations,[]);

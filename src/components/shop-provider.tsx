@@ -215,8 +215,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         </>}
         {panel==="complete"&&<div className="demo-complete">
           <div className="complete-symbol" aria-hidden="true">✓</div>{heading("Дякуємо за твій вибір")}
-          <p>Демонстраційний checkout завершено.</p><p>Замовлення не надіслано магазину. Оплату не виконано.</p>
-          <div className="flow-note"><span>ДЕМОНСТРАЦІЯ</span><p>Ginseng Essence Water · {completedCount} шт.</p></div>
+          <p>Замовлення не надіслано магазину. Оплату не виконано.</p>
+          <div className="flow-note"><p>Ginseng Essence Water · {completedCount} шт.</p></div>
           <button className="cta flow-primary" onClick={()=>go("top")}>Повернутися на головну</button>
         </div>}
         {panel==="inci"&&<div className="info-content">{heading("Повний склад INCI")}<p>Water, Butylene Glycol, Glycerin, Propanediol, Niacinamide, 1,2-Hexanediol, Panax Ginseng Root Water, Hydroxyacetophenone, Glyceryl Glucoside, Panthenol, Xanthan Gum, Allantoin, Dipotassium Glycyrrhizate, Adenosine, Dextrin, Theobroma Cacao (Cocoa) Extract, Disodium EDTA, Glucose, Panax Ginseng Callus Culture Extract, Panax Ginseng Root Extract, Panax Ginseng Berry Extract, Ethylhexylglycerin, Lactobacillus/Panax Ginseng Root Ferment Filtrate, Sodium Hyaluronate.</p><p>Склад за даними виробника. Звіряй із переліком на упаковці.</p><a className="text-action" href="https://beautyofjoseon.com/products/ginseng-essence-water" target="_blank" rel="noopener noreferrer">Джерело — Beauty of Joseon</a><button className="cta flow-primary" onClick={close}>Повернутися до продукту</button></div>}
