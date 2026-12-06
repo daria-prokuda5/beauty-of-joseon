@@ -23,9 +23,12 @@ button:active:not(:disabled),.cta:active { scale:.98; }
 .flow-cart>.flow-primary { margin-top:24px; }
 .checkout-progress button { min-height:44px; }
 @media(max-width:599px) {
-  .footer-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 16px; margin-block:0; }
+  .footer { padding:16px 20px max(16px,env(safe-area-inset-bottom,0px)); }
+  .footer-content { padding-top:12px; gap:8px; }
+  .footer-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; margin-block:0; }
   .footer-links>span>span { display:none; }
-  .footer-links button { width:100%; min-height:44px; padding:8px 0; text-align:left; font-size:13px; }
+  .footer-links button { width:100%; min-height:44px; padding:0; text-align:left; font-size:13px; }
+  .footer .copyright { margin-top:4px; }
   .purchase-notes { margin-top:16px; }
   .purchase-art { margin-top:12px; }
   .purchase-brand { margin-top:12px; }
