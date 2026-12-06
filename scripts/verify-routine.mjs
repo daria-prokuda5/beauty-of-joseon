@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 
 const url=process.env.TEST_URL||'http://127.0.0.1:4177/beauty-of-joseon/';
 const manifest=JSON.parse(await readFile('src/lib/routine-sequence.json','utf8'));
-assert.equal(createHash('sha256').update(await readFile('public/videos/routine.mp4')).digest('hex'),manifest.sourceSha256);
+assert.equal(createHash('sha256').update(await readFile(manifest.source)).digest('hex'),manifest.sourceSha256);
 await mkdir('test-results/routine',{recursive:true});
 const reports=[];
 const setup=async page=>{
@@ -30,7 +30,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       const page=await browser.newPage({viewport:{width,height:852},deviceScaleFactor:3,isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
       if(width===375)await page.addInitScript(()=>{window.createImageBitmap=undefined;});
       const requests=[],errors=[];
-      page.on('request',request=>{if(/routine-sequence-mobile\/frame-/.test(request.url()))requests.push(request.url());});
+      page.on('request',request=>{if(/routine-sequence-optimized\/frame-/.test(request.url()))requests.push(request.url());});
       page.on('pageerror',error=>errors.push(error.message));
       await setup(page);
       assert.equal(requests.length,0,'Frames loaded during Hero instead of near routine');
@@ -85,7 +85,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       assert.deepEqual(captions,[323,600,890]);
       await expect(page.locator('#routine video')).toHaveCount(0);
       await expect(page.locator('#routine .pin-spacer')).toHaveCount(1);
-      assert(requests.every(path=>path.includes('/beauty-of-joseon/images/routine-sequence-mobile/')));
+      assert(requests.every(path=>path.includes('/beauty-of-joseon/images/routine-sequence-optimized/')));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.body).overflow!=='hidden'));
       // Restore directly into the middle, without a scroll/metadata event.
       await page.reload();await page.waitForFunction(()=>document.querySelector('#routine').dataset.scrollEnd);
@@ -149,7 +149,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
     const nextHeading=await toolbar.locator('#reviews h2').evaluate(el=>{const box=el.getBoundingClientRect();const hit=document.elementFromPoint(box.x+20,box.y+10);return hit===el||el.contains(hit);});
     assert(nextHeading,'Paper layer overlaps the section after pin release');await toolbar.close();
     const reduced=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'});
-    const requests=[];reduced.on('request',request=>{if(/routine-sequence-mobile\/frame-/.test(request.url()))requests.push(request.url());});
+    const requests=[];reduced.on('request',request=>{if(/routine-sequence-optimized\/frame-/.test(request.url()))requests.push(request.url());});
     await reduced.goto(url);await reduced.locator('#routine').scrollIntoViewIfNeeded();await reduced.waitForTimeout(250);
     assert.equal(requests.length,0);await expect(reduced.locator('#routine .pin-spacer')).toHaveCount(0);await reduced.close();
     const nojs=await browser.newPage({viewport:{width:393,height:852},javaScriptEnabled:false});
@@ -160,7 +160,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
     for(const failure of ['no-canvas','missing-frames']){
       const page=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'no-preference'});
       if(failure==='no-canvas')await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
-      else await page.route('**/routine-sequence-mobile/frame-*.webp',route=>route.abort());
+      else await page.route('**/routine-sequence-optimized/frame-*.webp',route=>route.abort());
       await page.goto(url);await page.locator('#routine').scrollIntoViewIfNeeded();
       await expect(page.locator('#routine')).toHaveAttribute('data-sequence-state','error',{timeout:15000});
       await expect(page.locator('#routine .pin-spacer')).toHaveCount(0);
@@ -168,7 +168,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       await page.locator('#reviews').scrollIntoViewIfNeeded();await expect(page.locator('#reviews')).toBeInViewport();await page.close();
     }
     const slow=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'no-preference'});
-    await slow.route('**/routine-sequence-mobile/frame-*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,180));await route.continue().catch(()=>{});});
+    await slow.route('**/routine-sequence-optimized/frame-*.webp',async route=>{await new Promise(resolve=>setTimeout(resolve,180));await route.continue().catch(()=>{});});
     await setup(slow);await jump(slow,.25);
     const original=await slow.locator('.routine-canvas').getAttribute('data-frame');
     const {start,end}=await range(slow);await slow.evaluate(top=>scrollTo({top,behavior:'instant'}),start+(end-start)*.75);

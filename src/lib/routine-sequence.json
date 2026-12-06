@@ -1,11 +1,12 @@
 {
-  "directory": "images/routine-sequence-mobile",
+  "directory": "images/routine-sequence-optimized",
+  "source": "public/videos/routine-optimized.mp4",
   "frameCount": 90,
   "width": 600,
   "height": 1480,
   "fps": 7.5,
-  "sourceDuration": 12.041667,
-  "bytes": 1929372,
-  "posterBytes": 27386,
-  "sourceSha256": "8371cb0b337ff6dda080d7fcdbbf6b3767ecaa3227f13e904b736a25f41e5e59"
+  "sourceDuration": 12.04,
+  "bytes": 1672752,
+  "posterBytes": 23716,
+  "sourceSha256": "dddda4fe0ecd41558995bc05de5406b58d04c21ddfcadd90eaa35880714666d3"
 }
