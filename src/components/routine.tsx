@@ -3,6 +3,7 @@
 import {useEffect,useRef,type CSSProperties} from "react";
 import {publicAsset} from "@/lib/assets";
 import {canvasSequence} from "@/lib/canvas-sequence";
+import manifest from "@/lib/routine-sequence.json";
 import type {ScrollTrigger as Trigger} from "gsap/ScrollTrigger";
 
 export function Routine(){
@@ -135,9 +136,9 @@ export function Routine(){
     <noscript><style>{'#routine{height:990px}#routine .routine-pin{height:990px;position:static}#routine .routine-composition{width:min(100%,393px);left:auto;margin-inline:auto;transform:none}'}</style></noscript>
     <div ref={viewport} className="routine-viewport-measure" aria-hidden="true" />
     <div ref={pin} className="routine-pin">
-      <div className="routine-media-plane" style={{'--routine-poster-image':`url("${publicAsset('images/routine-sequence/poster.webp')}")`,'--routine-paper-strip-image':`url("${publicAsset('images/routine-sequence/paper-strip.webp')}")`} as CSSProperties}>
+      <div className="routine-media-plane" style={{'--routine-poster-image':`url("${publicAsset(`${manifest.directory}/poster.webp`)}")`,'--routine-paper-strip-image':`url("${publicAsset(`${manifest.directory}/paper-strip.webp`)}")`} as CSSProperties}>
         <span className="routine-paper-edge paper-left" aria-hidden="true" /><span className="routine-paper-edge paper-right" aria-hidden="true" /><span className="routine-paper-bottom" aria-hidden="true" />
-        <img className="routine-poster" src={publicAsset('images/routine-sequence/poster.webp')} alt="Три кроки щоденного догляду" width="720" height="1776" />
+        <img className="routine-poster" src={publicAsset(`${manifest.directory}/poster.webp`)} alt="Три кроки щоденного догляду" width={manifest.width} height={manifest.height} />
         <canvas ref={canvas} className="routine-canvas" aria-hidden="true" />
       </div>
       <div className="routine-composition">

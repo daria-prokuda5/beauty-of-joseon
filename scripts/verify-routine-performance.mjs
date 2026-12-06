@@ -26,7 +26,7 @@ try{
  for(const progress of [.1,.9,.2,.8,.3,.7]){
    await page.evaluate(p=>{const el=document.querySelector('#routine');scrollTo({top:+el.dataset.scrollStart+(+el.dataset.scrollEnd-+el.dataset.scrollStart)*p,behavior:'instant'});},progress);
    await page.waitForTimeout(10);
-   assert(await page.locator('.routine-canvas').evaluate(el=>+el.dataset.cached<=8&&+el.dataset.pending<=2&&el.dataset.frame!==undefined),'Rapid scrolling exceeded the cache/queue limit or cleared the frame');
+   assert(await page.locator('.routine-canvas').evaluate(el=>+el.dataset.cached<=6&&+el.dataset.pending<=2&&+el.dataset.decoding<=1&&+el.dataset.compressedBytes<=1024*1024&&el.dataset.frame!==undefined),'Rapid scrolling exceeded the cache/queue limit or cleared the frame');
  }
  await page.waitForFunction(index=>{const el=document.querySelector('.routine-canvas');return +el.dataset.target===index&&el.dataset.frame===el.dataset.target;},Math.round(.7*(manifest.frameCount-1)));
  const stopped=await page.locator('.routine-canvas').getAttribute('data-frame');await page.waitForTimeout(250);
