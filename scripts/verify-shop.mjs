@@ -18,7 +18,8 @@ try {
     await page.evaluate(()=>document.fonts.ready);
     const geometry=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,captions:[...document.querySelectorAll('.routine-step p')].map(el=>{const board=el.closest('.routine-composition').getBoundingClientRect();return Math.round((el.getBoundingClientRect().y-board.y)/(board.height/990));})}));
     assert.equal(geometry.width,geometry.documentWidth);
-    assert.deepEqual(geometry.captions,[323,600,890]);
+    if(width>=1024)assert(Math.max(...geometry.captions)-Math.min(...geometry.captions)<=1);
+    else assert.deepEqual(geometry.captions,[323,600,890]);
 
     await page.getByRole('button',{name:'Відкрити навігацію',exact:true}).click();
     await expect(page.locator('.flow-menu')).toBeVisible();

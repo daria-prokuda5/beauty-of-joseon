@@ -39,7 +39,7 @@ export default function Home() {
 
       <section className="texture relative overflow-hidden" aria-labelledby="texture-title">
         <MediaSlot slot="texture" src="videos/texture.mp4" poster={asset("9ac7c.png")} label="Легка водяниста текстура есенції" className="texture-media" />
-        <div className="texture-copy page-inset"><h2 id="texture-title">Легка водяниста текстура</h2></div>
+        <div className="texture-copy page-inset"><h2 id="texture-title">Легка водяниста текстура</h2><p className="desktop-texture-subtitle">Розподіляється по шкірі без відчуття важкості.</p></div>
         <BuyButton className="texture-cta" />
       </section>
 

@@ -9,6 +9,7 @@ export function Routine(){
     const section=root.current!;
     let disposed=false,context:ReturnType<typeof import('gsap').gsap.context>|undefined;
     const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop=matchMedia('(min-width:1024px)');
     const setup=async()=>{
       context?.revert();context=undefined;delete section.dataset.motion;
       if(preference.matches)return;
@@ -19,7 +20,7 @@ export function Routine(){
         context=gsap.context(()=>{
           const art=section.querySelectorAll('.routine-illustration');
           const captions=section.querySelectorAll('.routine-step p');
-          const lines=section.querySelectorAll<SVGPathElement>('.routine-line path');
+          const lines=section.querySelectorAll<SVGPathElement>(desktop.matches?'.routine-line-desktop path':'.routine-line-mobile path');
           const mask=CSS.supports('mask-image','linear-gradient(black,transparent)')||CSS.supports('-webkit-mask-image','linear-gradient(black,transparent)');
           const timeline=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
             id:'routine-illustrations',trigger:section,start:'top 85%',end:'bottom 75%',scrub:true,
@@ -37,8 +38,8 @@ export function Routine(){
         },section);
       }catch{context?.revert();context=undefined;delete section.dataset.motion;}
     };
-    void setup();preference.addEventListener('change',setup);
-    return()=>{disposed=true;preference.removeEventListener('change',setup);context?.revert();delete section.dataset.motion;};
+    void setup();preference.addEventListener('change',setup);desktop.addEventListener('change',setup);
+    return()=>{disposed=true;preference.removeEventListener('change',setup);desktop.removeEventListener('change',setup);context?.revert();delete section.dataset.motion;};
   },[]);
   return <section ref={root} id="routine" className="routine paper routine-static" aria-labelledby="routine-title">
     <div className="routine-composition">
@@ -48,8 +49,10 @@ export function Routine(){
         <li className="routine-step step-two"><img className="routine-illustration" src={publicAsset('images/routine-illustrations/apply.webp')} alt="Нанесення есенції на долоню" width="242" height="162" loading="lazy" decoding="async" /><p>Нанеси кілька крапель долонями або диском</p></li>
         <li className="routine-step step-three"><img className="routine-illustration" src={publicAsset('images/routine-illustrations/finish.webp')} alt="Завершення щоденного догляду" width="228" height="189" loading="lazy" decoding="async" /><p>Заверши догляд кремом.<br />Вранці нанеси SPF.</p></li>
       </ol>
-      <svg className="routine-line line-one" width="149.628" height="260.566" viewBox="0 0 149.628 260.566" fill="none" aria-hidden="true"><path d="M3.96758 .0823524C-6.93929 65.3987 -.428721 220.228 149.5 260.082" /></svg>
-      <svg className="routine-line line-two" width="156.638" height="262.517" viewBox="0 0 156.638 262.517" fill="none" aria-hidden="true"><path d="M155.212 .0366272C163.851 117.639 112.022 229.882 .138106 262.037" /></svg>
+      <svg className="routine-line routine-line-mobile line-one" width="149.628" height="260.566" viewBox="0 0 149.628 260.566" fill="none" aria-hidden="true"><path d="M3.96758 .0823524C-6.93929 65.3987 -.428721 220.228 149.5 260.082" /></svg>
+      <svg className="routine-line routine-line-mobile line-two" width="156.638" height="262.517" viewBox="0 0 156.638 262.517" fill="none" aria-hidden="true"><path d="M155.212 .0366272C163.851 117.639 112.022 229.882 .138106 262.037" /></svg>
+      <svg className="routine-line routine-line-desktop desktop-line-one" width="144" height="72" viewBox="0 0 144 72" fill="none" aria-hidden="true"><path d="M1 16C40 65 104 65 143 16" /></svg>
+      <svg className="routine-line routine-line-desktop desktop-line-two" width="144" height="72" viewBox="0 0 144 72" fill="none" aria-hidden="true"><path d="M1 56C40 7 104 7 143 56" /></svg>
     </div>
   </section>;
 }

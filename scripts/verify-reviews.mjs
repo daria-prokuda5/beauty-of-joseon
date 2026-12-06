@@ -18,7 +18,8 @@ for(const icon of ['02c85','8ebff','87c09','401b2','6f960','64e0b','4e161']){
   assert(svg.includes('#2E4A40')&&!/#(?:49372C|30231B|605349)/i.test(svg));
 }
 try{
-for(const width of [320,375,393,430,768,1440]){
+// The desktop three-card layout is covered by verify-desktop.mjs.
+for(const width of [320,375,393,430,768]){
   const context=await browser.newContext({viewport:{width,height:852},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
   const page=await context.newPage();
   await page.goto(url);await page.evaluate(()=>document.fonts.ready);
