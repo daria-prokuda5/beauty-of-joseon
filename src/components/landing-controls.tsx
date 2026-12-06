@@ -4,10 +4,16 @@ import {useEffect,useRef,useState} from "react";
 import { publicAsset } from "@/lib/assets";
 import { PRICE, money } from "@/lib/shop";
 import { QuantityControl, useShop } from "./shop-provider";
+import {ControlIcon} from './control-icon';
 
 export function SiteHeader() {
-  const {count,open,go}=useShop();
+  const {count,added,open,go}=useShop();
   const header=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if(!added||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const animation=header.current?.querySelector('.cart-trigger img')?.animate([{transform:'scale(1)'},{transform:'scale(1.1)',offset:.45},{transform:'scale(1)'}],{duration:250,easing:'ease-out'});
+    return()=>animation?.cancel();
+  },[added]);
   useEffect(()=>{
     const element=header.current!,dialog=document.querySelector<HTMLDialogElement>('.flow-dialog');
     let frame=0,last=Math.max(0,scrollY),anchor=last,direction=0,locked=!!dialog?.open;
@@ -48,6 +54,7 @@ export function PurchaseControls() {
   </>;
 }
 export function IngredientsButton() {const {open}=useShop();return <button type="button" className="full-ingredients" onClick={()=>open("inci")}>Переглянути повний склад</button>;}
+export function BuyButton({className}:{className:string}){const {buyNow}=useShop();return <button type="button" className={`cta ${className}`} onClick={buyNow}>Купити</button>;}
 export function FooterLinks(){const {open}=useShop();return <div className="footer-links">{([['shipping-info','Доставка'],['payment-info','Оплата'],['returns-info','Повернення'],['contact-info','Контакти']] as const).map(([panel,label],index)=><span key={panel}>{index>0&&<span aria-hidden="true"> · </span>}<button type="button" onClick={()=>open(panel)}>{label}</button></span>)}</div>;}
 
 const faq = [
@@ -77,7 +84,7 @@ function FaqItem({question,answer,index}:{question:string;answer:string;index:nu
     }
   };
   return <details ref={element} className={`faq-item faq-item-${index+1}`} data-expanded={expanded} data-enhanced={enhanced}>
-    <summary aria-expanded={enhanced?expanded:undefined} aria-controls={`faq-answer-${index}`} onClick={event=>{event.preventDefault();toggle();}}><span>{question}</span><img src={publicAsset("figma/4e161.svg")} alt="" width="24" height="24" /></summary>
+    <summary aria-expanded={enhanced?expanded:undefined} aria-controls={`faq-answer-${index}`} onClick={event=>{event.preventDefault();toggle();}}><span>{question}</span><span className="faq-indicator"><ControlIcon name="plus" /></span></summary>
     <div className="faq-answer" id={`faq-answer-${index}`} aria-hidden={enhanced?!expanded:undefined}><div><p>{answer}</p></div></div>
   </details>;
 }

@@ -3,17 +3,19 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { publicAsset } from "@/lib/assets";
 import { CART_KEY, DRAFT_KEY, PRICE, contactErrors, deliveryErrors, emptyDraft, money, quantity, readDraft, type Draft, type Errors } from "@/lib/shop";
+import {ControlIcon} from './control-icon';
 
 const panels = ["menu", "cart", "contacts", "delivery", "payment", "review", "complete", "inci", "shipping-info", "payment-info", "returns-info", "contact-info"] as const;
 type Panel = typeof panels[number];
 const hashPanel = () => { const hash = window.location.hash.slice(1); return panels.includes(hash as Panel) ? hash as Panel : null; };
 const steps: Panel[] = ["contacts", "delivery", "payment", "review"];
-type Shop = { count:number; selected:number; setSelected:(value:number)=>void; add:()=>void; buyNow:()=>void; open:(panel:Panel)=>void; go:(section:string)=>void };
+type Shop = { count:number; added:number; selected:number; setSelected:(value:number)=>void; add:()=>void; buyNow:()=>void; open:(panel:Panel)=>void; go:(section:string)=>void };
 const Context = createContext<Shop | null>(null);
 export function useShop() { const value=useContext(Context); if(!value) throw new Error("ShopProvider is missing"); return value; }
 
 export function ShopProvider({ children }: { children: ReactNode }) {
   const [count,setCount]=useState(0);
+  const [added,setAdded]=useState(0);
   const [selected,setSelectedState]=useState(1);
   const [draft,setDraft]=useState<Draft>({...emptyDraft});
   const [ready,setReady]=useState(false);
@@ -61,8 +63,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     });
   };
   const setSelected=(value:number)=>setSelectedState(quantity(value));
-  const add=()=> { setCount(value=>quantity(value+selected)); setAnnouncement("Товар додано в кошик"); open("cart"); };
-  const buyNow=()=>{setCount(value=>value>0?value:1);open("cart");};
+  const add=()=> { setCount(value=>quantity(value+selected)); setAdded(value=>value+1); setAnnouncement("Товар додано в кошик"); open("cart"); };
+  const buyNow=()=>{if(!count)setAdded(value=>value+1);setCount(value=>value>0?value:1);open("cart");};
   const update=(key:keyof Draft,value:string|boolean)=> {setDraft(old=>({...old,[key]:value}));setErrors(old=>{const next={...old};delete next[key];return next;});};
 
   useEffect(()=>{
@@ -149,7 +151,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     </div>
   </div>;
 
-  return <Context.Provider value={{count,selected,setSelected,add,buyNow,open,go}}>
+  return <Context.Provider value={{count,added,selected,setSelected,add,buyNow,open,go}}>
     {children}
     <span className="sr-only" role="status">{announcement}</span>
     <dialog ref={dialog} className="flow-dialog" data-panel={panel} data-menu-closing={menuClosing} aria-labelledby="flow-title" onCancel={event=>{event.preventDefault();close();}}
@@ -162,22 +164,21 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         if(event.shiftKey && (active===first || !items.includes(active as HTMLElement))){event.preventDefault();last.focus();}
         else if(!event.shiftKey && (active===last || !items.includes(active as HTMLElement))){event.preventDefault();first.focus();}
       }}>
-      {panel&&<div className={`flow-screen flow-${panel}${panel==="contacts" && Object.keys(errors).length?" has-errors":""}`}>
+      {panel&&<div key={panel} className={`flow-screen flow-${panel}${panel==="contacts" && Object.keys(errors).length?" has-errors":""}`}>
         <header className="flow-header">
-          <button type="button" className="icon-button" aria-label="Назад" onClick={back}><img src={publicAsset("figma/87c09.svg")} alt="" width="24" height="14.7279" /></button>
+          <button type="button" className="icon-button" aria-label="Назад" onClick={back}><ControlIcon name="back" /></button>
           <a href="#top" onClick={event=>{event.preventDefault();go("top");}}>Beauty of Joseon</a>
-          <button type="button" className="icon-button close-flow" aria-label="Закрити" onClick={close}>✕</button>
+          <button type="button" className="icon-button close-flow" aria-label="Закрити" onClick={close}><ControlIcon name="close" /></button>
         </header>
         <div id="flow-title" className="sr-only">{panel==="menu"?"Навігація":panel==="cart"?"Кошик":steps.includes(panel)?sectionHeading:panel==="complete"?"Демонстрацію завершено":"Інформація про продукт"}</div>
 
         {panel==="menu"&&<>
-          <p className="flow-kicker">НАВІГАЦІЯ</p>{heading("Знайди свій шлях")}
+          {heading("Меню")}
           <nav className="flow-menu-links" aria-label="Навігація сайтом">{[["top","Про продукт"],["story","Чому женьшень"],["ingredients","Склад і дія"],["routine","Як користуватися"],["reviews","Приклади вражень"],["faq","Часті запитання"]].map(([id,text],index)=><a href={`#${id}`} key={id} onClick={event=>{event.preventDefault();go(id);}}><span>{String(index+1).padStart(2,"0")}</span>{text}</a>)}</nav>
           <button className="menu-cart" onClick={()=>open("cart")}>Кошик ({count})</button><button className="cta flow-primary" onClick={()=>go("purchase")}>Перейти до покупки</button><p className="flow-signature">Beauty of Joseon · Ginseng Essence Water</p>
         </>}
         {panel==="cart"&&(count>0?<>
-          <p className="flow-kicker">ТВІЙ ВИБІР</p>{heading("Кошик")}{product()}{summary()}
-          <p className="flow-note cart-note">Вартість доставки буде визначено після вибору способу доставки.</p>
+          {heading("Кошик")}{product()}{summary()}
           <button className="cta flow-primary" onClick={()=>{editing.current=false;open("contacts");}}>Оформити замовлення</button>
           <button className="flow-secondary" onClick={close}>Продовжити перегляд</button>
         </>:<div className="empty-cart">
@@ -208,7 +209,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
             {field("city","Місто / населений пункт","Оберіть місто","text","address-level2")}
             <div className="flow-field"><label htmlFor="checkout-carrier">Служба доставки</label><select id="checkout-carrier" name="carrier" value={draft.carrier} onChange={event=>update("carrier",event.target.value)}><option>Нова пошта</option><option>Укрпошта</option></select></div>
             {draft.delivery==="branch"?field("branch","Відділення або поштомат","Оберіть відділення"):field("address","Адреса доставки","Вулиця, будинок, квартира","text","street-address")}
-            <p className="flow-note delivery-note">Доставка сплачується окремо за тарифом перевізника. Ціна товару — {money(PRICE)}.</p>
+            <p className="flow-note delivery-note">Доставку оплачує одержувач за тарифом перевізника.</p>
             <button className="cta flow-primary" type="submit">{editing.current?"Повернутися до перевірки":"Далі · до оплати"}</button><button type="button" className="flow-secondary" onClick={back}>← Повернутися до контактів</button>
           </form>}
           {panel==="payment"&&<>
@@ -217,7 +218,6 @@ export function ShopProvider({ children }: { children: ReactNode }) {
               <Choice name="payment" value="card" selected={draft.payment} onChange={value=>update("payment",value)} title="Банківська картка онлайн" description="Дані картки не збираються, оплата не виконується." />
             </fieldset>
             <p className="flow-kicker summary-kicker">ПІДСУМОК</p>{summary(true)}
-            <p className="flow-note payment-note">{money(count*PRICE)} — вартість товару. Доставку оплачує одержувач окремо.</p>
             <button className="cta flow-primary" onClick={continueStep}>{editing.current?"Повернутися до перевірки":"Перевірити замовлення"}</button><button className="flow-secondary" onClick={back}>← Повернутися до доставки</button>
           </>}
           {panel==="review"&&<>
@@ -252,5 +252,5 @@ function Choice({name,value,selected,onChange,title,description}:{name:string;va
 }
 function ReviewBlock({title,edit,children}:{title:string;edit:()=>void;children:ReactNode}) {return <section className="review-block"><h3>{title}</h3><button className="text-action" onClick={edit} aria-label={`Редагувати: ${title}`}>Змінити</button>{children}</section>;}
 export function QuantityControl({value,onChange,label}:{value:number;onChange:(value:number)=>void;label:string}) {
-  return <div className="quantity" role="group" aria-label={label}><button type="button" onClick={()=>onChange(Math.max(1,value-1))} disabled={value<=1} aria-label={`Зменшити: ${label}`}>−</button><output aria-live="polite">{value}</output><button type="button" onClick={()=>onChange(quantity(value+1))} disabled={value>=99} aria-label={`Збільшити: ${label}`}>+</button></div>;
+  return <div className="quantity" role="group" aria-label={label}><button type="button" onClick={()=>onChange(Math.max(1,value-1))} disabled={value<=1} aria-label={`Зменшити: ${label}`}><ControlIcon name="minus" /></button><output aria-live="polite"><span key={value}>{value}</span></output><button type="button" onClick={()=>onChange(quantity(value+1))} disabled={value>=99} aria-label={`Збільшити: ${label}`}><ControlIcon name="plus" /></button></div>;
 }

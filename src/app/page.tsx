@@ -4,7 +4,7 @@ import { Reviews } from "@/components/reviews";
 import { Ingredients } from "@/components/ingredients";
 import { MediaSlot } from "@/components/media-slot";
 import { publicAsset } from "@/lib/assets";
-import { Faq, FooterLinks, PurchaseControls, SiteHeader } from "@/components/landing-controls";
+import { BuyButton, Faq, FooterLinks, PurchaseControls, SiteHeader } from "@/components/landing-controls";
 import { StoryLabels } from "@/components/story-labels";
 
 const asset = (file: string) => publicAsset(`figma/${file}`);
@@ -40,7 +40,7 @@ export default function Home() {
       <section className="texture relative overflow-hidden" aria-labelledby="texture-title">
         <MediaSlot slot="texture" src="videos/texture.mp4" poster={asset("9ac7c.png")} label="Легка водяниста текстура есенції" className="texture-media" />
         <div className="texture-copy page-inset"><h2 id="texture-title">Легка водяниста текстура</h2></div>
-        <a className="cta texture-cta" href="#purchase">Купити</a>
+        <BuyButton className="texture-cta" />
       </section>
 
       <Routine />

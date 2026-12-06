@@ -38,7 +38,7 @@ try {
     if (width === 393) {
       if (report.sections.map(section=>section.name).join(',') !== 'hero,story,ingredients,texture,routine,reviews,faq,purchase,footer') throw new Error('Landing section order changed');
       await page.locator('.texture-cta').click();
-      if (await page.evaluate(() => location.hash) !== '#purchase') throw new Error('Purchase anchor failed');
+      if (await page.evaluate(() => location.hash) !== '#cart') throw new Error('Buy button did not open the cart');
       await page.goto(siteUrl);
       await page.evaluate(() => document.fonts.ready);
       await page.locator('.menu-trigger').click();

@@ -9,14 +9,18 @@
 .ingredient-copy { margin:20px auto 0; max-width:350px; }
 .ingredient-copy h3 { font-size:15px; font-weight:600; line-height:21px; }
 .ingredient-copy p { margin-top:5px; font-size:14px; line-height:21px; }
-.ingredient-progress { display:none; }
+.ingredient-progress { display:flex; gap:8px; max-width:350px; margin:16px auto 8px; }
 .ingredients-motion .ingredients-pin { --ingredient-size:min(88vw,350px,45svh); height:100svh; min-height:430px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-.ingredients-motion .ingredients-stage { position:relative; width:100%; height:calc(var(--ingredient-size) + 125px); margin-top:24px; flex:none; }
+.ingredients-motion .ingredients-stage { position:relative; width:100%; height:calc(var(--ingredient-size) + 112px); margin-top:16px; flex:none; }
 .ingredients-motion .ingredient-panel { position:absolute; inset:0; margin:0 auto; max-width:none; }
 .ingredients-motion .ingredient-circle { position:absolute; top:0; left:50%; margin:0; transform:translateX(-50%); }
 .ingredients-motion .ingredient-copy { position:absolute; top:calc(var(--ingredient-size) + 20px); left:0; right:0; margin:0 auto; }
-.ingredients-motion .ingredient-progress { display:flex; gap:8px; width:var(--ingredient-size); margin:4px 0 12px; }
-.ingredient-progress i { height:2px; flex:1; background:var(--color-border); overflow:hidden; }
-.ingredient-progress span { display:block; height:100%; background:var(--color-primary); transform:scaleX(0); transform-origin:left; }
+.ingredients-motion .ingredient-progress { width:var(--ingredient-size); margin:0 0 8px; flex:none; }
+.ingredient-progress button { flex:1; min-width:0; min-height:44px; display:flex; flex-direction:column; justify-content:center; gap:8px; border:0; padding:0; background:none; color:var(--color-text-muted); }
+.ingredient-progress i { display:block; width:100%; height:2px; background:var(--color-border); overflow:hidden; }
+.ingredient-fill { display:block; height:100%; background:var(--color-primary); transform:scaleX(0); transform-origin:left; }
+.ingredient-label { width:100%; font-size:11px; line-height:16px; text-align:center; }
+.ingredient-progress button[aria-current="step"] { color:var(--color-primary); font-weight:600; }
+.ingredients-sequence:not(.ingredients-motion) button[aria-current="step"] .ingredient-fill { transform:scaleX(1); }
 .ingredients-sequence .full-ingredients { margin:12px auto 0; }
 @media(max-height:500px) { .ingredients-motion .ingredients-pin { min-height:0; padding:12px 20px; --ingredient-size:min(40svh,200px); } .ingredients-motion .ingredients-stage { margin-top:10px; height:calc(var(--ingredient-size) + 100px); } }

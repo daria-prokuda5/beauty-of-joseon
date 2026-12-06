@@ -1,0 +1,37 @@
+button,.cta { transition:scale 150ms ease-out,background-color 150ms ease-out; }
+button:active:not(:disabled),.cta:active { scale:.98; }
+.control-icon { display:block; width:24px; height:24px; color:var(--color-primary); flex:none; }
+.icon-button img { width:24px; max-height:24px; object-fit:contain; }
+.quantity .control-icon { width:18px; height:18px; }
+.quantity button:disabled .control-icon { color:var(--color-text-muted); }
+.quantity output span { display:inline-block; animation:quantity-in 150ms ease-out; }
+@keyframes quantity-in { from { opacity:.5; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+.flow-contacts,.flow-delivery,.flow-payment,.flow-review { animation:checkout-in 225ms ease-out; }
+@keyframes checkout-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.faq-item summary { align-items:center; padding-top:0; }
+.faq-indicator { width:44px; min-width:44px; height:44px; display:grid; place-items:center; }
+.faq-indicator .icon-vertical { transform-origin:center; transition:transform 250ms ease-out,opacity 250ms ease-out; }
+.faq-item[data-expanded="true"] .icon-vertical,.faq-item:not([data-enhanced="true"])[open] .icon-vertical { transform:scaleY(0); opacity:0; }
+.review-track { align-items:stretch; }
+.review { display:flex; flex-direction:column; }
+.review>p { margin-top:8px; line-height:21px; }
+.review-pagination { display:flex; justify-content:center; margin-top:12px; }
+.review-pagination button { display:grid; place-items:center; width:44px; height:44px; border:0; padding:0; background:none; }
+.review-pagination span { width:6px; height:6px; border-radius:50%; background:var(--color-border); transition:background-color 150ms ease-out; }
+.review-pagination [aria-current="true"] span { background:var(--color-primary); }
+.flow-menu>h2,.flow-cart>h2 { margin-top:24px; }
+.flow-cart>.flow-primary { margin-top:24px; }
+.checkout-progress button { min-height:44px; }
+@media(max-width:599px) {
+  .footer-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 16px; margin-block:0; }
+  .footer-links>span>span { display:none; }
+  .footer-links button { width:100%; min-height:44px; padding:8px 0; text-align:left; font-size:13px; }
+  .purchase-notes { margin-top:16px; }
+  .purchase-art { margin-top:12px; }
+  .purchase-brand { margin-top:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  button,.cta,.faq-indicator .icon-vertical,.review-pagination span { transition:none; }
+  button:active:not(:disabled),.cta:active { scale:1; }
+  .quantity output span,.flow-contacts,.flow-delivery,.flow-payment,.flow-review { animation:none; }
+}

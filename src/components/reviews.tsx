@@ -37,7 +37,7 @@ export function Reviews({reviews}:{reviews:Review[]}){
     element.scrollTo({left:element.scrollLeft+box.left+box.width/2-container.left-element.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
 
-  return <div ref={track} className="review-track" tabIndex={0} role="region" aria-label="Приклади вражень" aria-roledescription="карусель"
+  return <><div ref={track} id="review-carousel" className="review-track" tabIndex={0} role="region" aria-label="Приклади вражень" aria-roledescription="карусель"
     onKeyDown={event=>{
       const keys=["ArrowLeft","ArrowRight","Home","End"];
       if(!keys.includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
@@ -49,5 +49,5 @@ export function Reviews({reviews}:{reviews:Review[]}){
       <img className="stars" src={publicAsset('figma/6f960.svg')} alt="5 із 5 зірок" width="90" height="13" />
       <p>{review.text}</p>
     </article>)}
-  </div>;
+  </div><nav className="review-pagination" aria-label="Навігація враженнями">{reviews.map((review,index)=><button type="button" key={review.name} aria-label={`Враження ${index+1} із ${reviews.length}`} aria-controls="review-carousel" aria-current={index===active?'true':undefined} onClick={()=>move(index)}><span aria-hidden="true" /></button>)}</nav></>;
 }
