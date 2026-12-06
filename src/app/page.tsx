@@ -46,9 +46,8 @@ export default function Home() {
       <Routine />
 
       <section id="reviews" className="reviews" aria-labelledby="reviews-title">
-        <h2 id="reviews-title">Відгуки покупців</h2>
+        <div className="reviews-heading"><h2 id="reviews-title">Відгуки покупців</h2><details className="review-disclosure"><summary aria-label="Про відгуки"><span aria-hidden="true">ⓘ</span></summary><p>Це вигадані приклади відгуків для демонстрації сайту, а не підтверджені покупки.</p></details></div>
         <Reviews reviews={reviews} />
-        <p className="reviews-note">Приклади відгуків</p>
       </section>
 
       <section id="faq" className="faq page-inset" aria-labelledby="faq-title">

@@ -9,9 +9,10 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
    await page.goto(url);await page.evaluate(()=>document.fonts.ready);
    const box=await page.locator('.hero-cta').boundingBox();
    assert(box.y>=64&&box.y+box.height<=height,`${name} ${width}x${height}: CTA ${JSON.stringify(box)}`);
-   assert.equal(await page.locator('.hero-media').evaluate(el=>getComputedStyle(el).objectFit),'contain');
+   assert.equal(await page.locator('.hero-media').evaluate(el=>getComputedStyle(el).objectFit),'cover');
    assert(await page.locator('.hero-copy').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.site-header').getBoundingClientRect().bottom));
    await page.locator('#faq').scrollIntoViewIfNeeded();
+   await page.evaluate(()=>scrollBy({top:-20,behavior:'instant'}));await page.waitForTimeout(100);
    assert(await page.locator('.site-header').evaluate(el=>el.getBoundingClientRect().top===0));
    assert(await page.locator('.menu-trigger').evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
@@ -51,10 +52,12 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
   await expect(page.locator('.texture-copy p')).toHaveCount(0);
   await expect(page.locator('.texture-copy h2')).toHaveText('Легка водяниста текстура');
   await expect(page.locator('.review-prototype')).toHaveCount(0);
-  await expect(page.locator('.reviews-note')).toHaveText('Приклади відгуків');
+  await expect(page.locator('.reviews-note')).toHaveCount(0);
+  await expect(page.locator('.review-disclosure p')).toContainText('вигадані приклади');
   await expect(page.locator('.review .stars')).toHaveCount(4);
   const track=page.locator('.review-track');await track.focus();await page.keyboard.press('End');
   await expect(page.locator('.review').last()).toHaveAttribute('data-active','true');
+  await page.evaluate(()=>scrollBy({top:-20,behavior:'instant'}));await page.waitForTimeout(350);
   await page.locator('.cart-trigger').click();
   await page.locator('.empty-cart .cta').click();
   await page.locator('.purchase-cta').click();

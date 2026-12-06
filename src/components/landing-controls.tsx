@@ -7,7 +7,32 @@ import { QuantityControl, useShop } from "./shop-provider";
 
 export function SiteHeader() {
   const {count,open,go}=useShop();
-  return <header className="site-header">
+  const header=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const element=header.current!,dialog=document.querySelector<HTMLDialogElement>('.flow-dialog');
+    let frame=0,last=Math.max(0,scrollY),anchor=last,direction=0,locked=!!dialog?.open;
+    const show=()=>{element.dataset.hidden='false';};
+    const measure=()=>{
+      frame=0;
+      // Clamp Safari's rubber-band scroll at both document edges.
+      const y=Math.max(0,Math.min(scrollY,Math.max(0,document.documentElement.scrollHeight-innerHeight)));
+      const delta=y-last;
+      if(locked||y<=8){show();anchor=y;direction=0;}
+      else if(Math.abs(delta)>.01){
+        const next=delta>0?1:-1;
+        if(next!==direction){anchor=last;direction=next;}
+        if(direction===1&&y>element.offsetHeight&&y-anchor>=12)element.dataset.hidden='true';
+        if(direction===-1&&anchor-y>=16)show();
+      }
+      last=y;
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+    const observer=new MutationObserver(()=>{locked=!!dialog?.open;last=Math.max(0,scrollY);anchor=last;direction=0;if(locked)show();});
+    if(dialog)observer.observe(dialog,{attributes:true,attributeFilter:['open']});
+    window.addEventListener('scroll',schedule,{passive:true});
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('scroll',schedule);};
+  },[]);
+  return <header ref={header} className="site-header" data-hidden="false">
     <a className="brand" href="#top" onClick={event=>{event.preventDefault();go("top");}}>Beauty of Joseon</a>
     <div className="header-actions">
       <button type="button" className="icon-button cart-trigger" aria-label={`Відкрити кошик (${count})`} onClick={()=>open("cart")}><img src={publicAsset("figma/8ebff.svg")} alt="" width="24" height="24" /></button>
