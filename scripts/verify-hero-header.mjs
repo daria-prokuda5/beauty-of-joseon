@@ -53,14 +53,12 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
   if(decoded){await page.waitForFunction(()=>{const v=document.querySelector('.hero-media');return v.ended&&v.paused;},null,{timeout:20000});const time=await hero.evaluate(v=>v.currentTime);await scroll(500);await scroll(0);assert.equal(await hero.evaluate(v=>v.currentTime),time);}
   await page.locator('#reviews').scrollIntoViewIfNeeded();
   await expect(page.locator('.reviews-note')).toHaveCount(0);
-  await expect(page.locator('.review-disclosure p')).not.toBeVisible();
-  await page.locator('.review-disclosure summary').click();
-  await expect(page.locator('.review-disclosure p')).toContainText('вигадані приклади');
-  await expect(page.locator('.review-disclosure p')).toBeVisible();
+  await expect(page.locator('.review-disclosure')).toHaveCount(0);
+  await expect(page.locator('#reviews-title')).toHaveText('Приклади вражень');
   await expect(page.locator('.review .stars')).toHaveCount(4);
   await page.locator('.review-track').focus();await page.keyboard.press('End');
   await expect(page.locator('.review').last()).toHaveAttribute('data-active','true');
   assert.deepEqual(errors,[]);await page.close();
-  console.log(`${name}: direction threshold, stop, top reset, dialog lock, Hero playback/CTA, review disclosure and slider passed${decoded?'':' (MP4 decoder unavailable)'}`);
+  console.log(`${name}: direction threshold, stop, top reset, dialog lock, Hero playback/CTA, review cleanup and slider passed${decoded?'':' (MP4 decoder unavailable)'}`);
  }finally{await browser.close();}
 }

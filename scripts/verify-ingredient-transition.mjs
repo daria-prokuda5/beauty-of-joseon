@@ -9,7 +9,8 @@ for(const width of [320,375,393,430]){
  await expect(page.locator('.review .stars')).toHaveCount(4);
  await expect(page.locator('.review-prototype')).toHaveCount(0);
  await expect(page.locator('.reviews-note')).toHaveCount(0);
- await expect(page.locator('.review-disclosure p')).toContainText('вигадані приклади');
+ await expect(page.locator('.review-disclosure')).toHaveCount(0);
+ await expect(page.locator('#reviews-title')).toHaveText('Приклади вражень');
  const data=await page.locator('#ingredients').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY-document.querySelector('.site-header').offsetHeight,distance:Math.max(1000,el.querySelector('.ingredients-pin').offsetHeight*2)}));
  for(const [progress,active] of [[0,0],[.5,1],[1,2],[.5,1],[0,0]]){
   await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),data.top+data.distance*progress);

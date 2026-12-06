@@ -53,7 +53,8 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
   await expect(page.locator('.texture-copy h2')).toHaveText('Легка водяниста текстура');
   await expect(page.locator('.review-prototype')).toHaveCount(0);
   await expect(page.locator('.reviews-note')).toHaveCount(0);
-  await expect(page.locator('.review-disclosure p')).toContainText('вигадані приклади');
+  await expect(page.locator('.review-disclosure')).toHaveCount(0);
+  await expect(page.locator('#reviews-title')).toHaveText('Приклади вражень');
   await expect(page.locator('.review .stars')).toHaveCount(4);
   const track=page.locator('.review-track');await track.focus();await page.keyboard.press('End');
   await expect(page.locator('.review').last()).toHaveAttribute('data-active','true');

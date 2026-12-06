@@ -172,7 +172,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
 
         {panel==="menu"&&<>
           <p className="flow-kicker">НАВІГАЦІЯ</p>{heading("Знайди свій шлях")}
-          <nav className="flow-menu-links" aria-label="Навігація сайтом">{[["top","Про продукт"],["story","Чому женьшень"],["ingredients","Склад і дія"],["routine","Як користуватися"],["reviews","Відгуки"],["faq","Часті запитання"]].map(([id,text],index)=><a href={`#${id}`} key={id} onClick={event=>{event.preventDefault();go(id);}}><span>{String(index+1).padStart(2,"0")}</span>{text}</a>)}</nav>
+          <nav className="flow-menu-links" aria-label="Навігація сайтом">{[["top","Про продукт"],["story","Чому женьшень"],["ingredients","Склад і дія"],["routine","Як користуватися"],["reviews","Приклади вражень"],["faq","Часті запитання"]].map(([id,text],index)=><a href={`#${id}`} key={id} onClick={event=>{event.preventDefault();go(id);}}><span>{String(index+1).padStart(2,"0")}</span>{text}</a>)}</nav>
           <button className="menu-cart" onClick={()=>open("cart")}>Кошик ({count})</button><button className="cta flow-primary" onClick={()=>go("purchase")}>Перейти до покупки</button><p className="flow-signature">Beauty of Joseon · Ginseng Essence Water</p>
         </>}
         {panel==="cart"&&(count>0?<>
@@ -214,7 +214,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
           {panel==="payment"&&<>
             <fieldset className="choice-group"><legend className="sr-only">Спосіб оплати</legend>
               <Choice name="payment" value="receipt" selected={draft.payment} onChange={value=>update("payment",value)} title="Оплата при отриманні" description="Можлива комісія перевізника при післяплаті. Точна сума залежить від його тарифу." />
-              <Choice name="payment" value="card" selected={draft.payment} onChange={value=>update("payment",value)} title="Банківська картка онлайн" description="Демонстраційний вибір. Дані картки не збираються, оплата не виконується." />
+              <Choice name="payment" value="card" selected={draft.payment} onChange={value=>update("payment",value)} title="Банківська картка онлайн" description="Дані картки не збираються, оплата не виконується." />
             </fieldset>
             <p className="flow-kicker summary-kicker">ПІДСУМОК</p>{summary(true)}
             <p className="flow-note payment-note">{money(count*PRICE)} — вартість товару. Доставку оплачує одержувач окремо.</p>
@@ -224,8 +224,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
             {product(true)}
             <ReviewBlock title="ОДЕРЖУВАЧ" edit={()=>edit("contacts")}><p>{draft.fullName}</p><p>{draft.phone}<br />{draft.email}</p></ReviewBlock>
             <ReviewBlock title="ДОСТАВКА" edit={()=>edit("delivery")}><p>{draft.carrier} · {draft.city}</p><p>{draft.delivery==="branch"?draft.branch:`Кур’єром · ${draft.address}`}</p></ReviewBlock>
-            <ReviewBlock title="ОПЛАТА" edit={()=>edit("payment")}><p>{draft.payment==="receipt"?"При отриманні":"Банківська картка онлайн (демо)"}</p></ReviewBlock>
-            {summary(true)}<p className="review-note">{money(count*PRICE)} — вартість товару. Доставка оплачується окремо за тарифом перевізника. Це демонстраційний checkout без надсилання замовлення.</p>
+            <ReviewBlock title="ОПЛАТА" edit={()=>edit("payment")}><p>{draft.payment==="receipt"?"При отриманні":"Банківська картка онлайн"}</p></ReviewBlock>
+            {summary(true)}<p className="review-note">{money(count*PRICE)} — вартість товару. Доставка оплачується окремо за тарифом перевізника. Замовлення не надсилається.</p>
             <button className="cta flow-primary" onClick={complete}>Підтвердити замовлення</button><button className="flow-secondary" onClick={back}>← Назад до оплати</button>
           </>}
         </>}
@@ -238,7 +238,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
         {panel==="inci"&&<div className="info-content">{heading("Повний склад INCI")}<p>Water, Butylene Glycol, Glycerin, Propanediol, Niacinamide, 1,2-Hexanediol, Panax Ginseng Root Water, Hydroxyacetophenone, Glyceryl Glucoside, Panthenol, Xanthan Gum, Allantoin, Dipotassium Glycyrrhizate, Adenosine, Dextrin, Theobroma Cacao (Cocoa) Extract, Disodium EDTA, Glucose, Panax Ginseng Callus Culture Extract, Panax Ginseng Root Extract, Panax Ginseng Berry Extract, Ethylhexylglycerin, Lactobacillus/Panax Ginseng Root Ferment Filtrate, Sodium Hyaluronate.</p><p>Склад за даними виробника. Звіряй із переліком на упаковці.</p><a className="text-action" href="https://beautyofjoseon.com/products/ginseng-essence-water" target="_blank" rel="noopener noreferrer">Джерело — Beauty of Joseon</a><button className="cta flow-primary" onClick={close}>Повернутися до продукту</button></div>}
         {panel?.endsWith("-info")&&<div className="info-content">
           {heading(panel==="shipping-info"?"Доставка":panel==="payment-info"?"Оплата":panel==="returns-info"?"Повернення":"Контакти")}
-          <p>{panel==="shipping-info"?"Доступний вибір відділення / поштомату або кур’єрської доставки. Вартість визначається тарифами обраного перевізника й оплачується окремо.":panel==="payment-info"?"У прототипі можна обрати оплату при отриманні або банківською карткою онлайн. Дані картки не збираються, платіж не виконується.":panel==="returns-info"?"Це демонстраційний сайт: реальні покупки та повернення тут не оформлюються. Умови реальних покупок перевіряй у продавця.":"Це інтерактивний прототип без зв’язку з магазином. Для інформації про бренд відвідай офіційний сайт Beauty of Joseon."}</p>
+          <p>{panel==="shipping-info"?"Доступний вибір відділення / поштомату або кур’єрської доставки. Вартість визначається тарифами обраного перевізника й оплачується окремо.":panel==="payment-info"?"Можна обрати оплату при отриманні або банківською карткою онлайн. Дані картки не збираються, платіж не виконується.":panel==="returns-info"?"Реальні покупки та повернення тут не оформлюються. Умови реальних покупок перевіряй у продавця.":"Для інформації про бренд відвідай офіційний сайт Beauty of Joseon."}</p>
           {panel==="contact-info"&&<a className="text-action" href="https://beautyofjoseon.com" target="_blank" rel="noopener noreferrer">Офіційний сайт Beauty of Joseon</a>}
           <button className="cta flow-primary" onClick={close}>Повернутися до покупок</button>
         </div>}

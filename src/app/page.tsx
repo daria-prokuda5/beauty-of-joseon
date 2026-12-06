@@ -17,8 +17,8 @@ const ingredients = [
 const reviews = [
   { name: "Марія", initial: "М", stars: "6f960.svg", rating: "5 із 5 зірок", text: "Легкий тонер, швидко вбирається. Шкіра після нього зволожена, без липкості." },
   { name: "Олена", initial: "О", stars: "64e0b.svg", rating: "4 із 5 зірок", text: "Використовую вранці й ввечері. Не стягує шкіру, добре підходить під крем." },
-  { name: "Анна", initial: "А", prototype: true, text: "Дуже легка текстура, швидко вбирається. Використовую після вмивання перед кремом. Подобається, що немає липкості." },
-  { name: "Софія", initial: "С", prototype: true, text: "Сподобалося, як есенція відчувається на шкірі. Вона водяниста, тому її зручно наносити навіть у кілька шарів." },
+  { name: "Анна", initial: "А", text: "Дуже легка текстура, швидко вбирається. Використовую після вмивання перед кремом. Подобається, що немає липкості." },
+  { name: "Софія", initial: "С", text: "Сподобалося, як есенція відчувається на шкірі. Вона водяниста, тому її зручно наносити навіть у кілька шарів." },
 ];
 
 export default function Home() {
@@ -46,7 +46,7 @@ export default function Home() {
       <Routine />
 
       <section id="reviews" className="reviews" aria-labelledby="reviews-title">
-        <div className="reviews-heading"><h2 id="reviews-title">Відгуки покупців</h2><details className="review-disclosure"><summary aria-label="Про відгуки"><span aria-hidden="true">ⓘ</span></summary><p>Це вигадані приклади відгуків для демонстрації сайту, а не підтверджені покупки.</p></details></div>
+        <div className="reviews-heading"><h2 id="reviews-title">Приклади вражень</h2></div>
         <Reviews reviews={reviews} />
       </section>
 

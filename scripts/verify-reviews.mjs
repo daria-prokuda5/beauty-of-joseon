@@ -32,7 +32,9 @@ for(const width of [320,375,393,430,768,1440]){
   await expect(cards.nth(3).locator('p')).toHaveText('Сподобалося, як есенція відчувається на шкірі. Вона водяниста, тому її зручно наносити навіть у кілька шарів.');
   await expect(page.locator('.review-prototype')).toHaveCount(0);
   await expect(page.locator('.reviews-note')).toHaveCount(0);
-  await expect(page.locator('.review-disclosure p')).toContainText('вигадані приклади');
+  await expect(page.locator('.review-disclosure')).toHaveCount(0);
+  await expect(page.locator('#reviews-title')).toHaveText('Приклади вражень');
+  await expect(track).toHaveAttribute('aria-label','Приклади вражень');
   assert.equal(await cards.nth(2).locator('img.stars').count(),1);
   assert.equal(await cards.nth(3).locator('img.stars').count(),1);
   await expect(cards.first()).toHaveAttribute('data-active','true');

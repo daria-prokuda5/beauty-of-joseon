@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState} from "react";
 import {publicAsset} from "@/lib/assets";
 
-type Review={name:string;initial:string;stars?:string;rating?:string;text:string;prototype?:boolean};
+type Review={name:string;initial:string;stars?:string;rating?:string;text:string};
 
 export function Reviews({reviews}:{reviews:Review[]}){
   const track=useRef<HTMLDivElement>(null);
@@ -37,14 +37,14 @@ export function Reviews({reviews}:{reviews:Review[]}){
     element.scrollTo({left:element.scrollLeft+box.left+box.width/2-container.left-element.clientWidth/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
 
-  return <div ref={track} className="review-track" tabIndex={0} role="region" aria-label="Відгуки покупців" aria-roledescription="карусель"
+  return <div ref={track} className="review-track" tabIndex={0} role="region" aria-label="Приклади вражень" aria-roledescription="карусель"
     onKeyDown={event=>{
       const keys=["ArrowLeft","ArrowRight","Home","End"];
       if(!keys.includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
       event.preventDefault();
       move(event.key==="Home"?0:event.key==="End"?reviews.length-1:active+(event.key==="ArrowRight"?1:-1));
     }}>
-    {reviews.map((review,index)=><article className="review" key={review.name} data-active={active===index} tabIndex={0} aria-label={`${review.name}, відгук ${index+1} із ${reviews.length}`} onFocus={()=>move(index)}>
+    {reviews.map((review,index)=><article className="review" key={review.name} data-active={active===index} tabIndex={0} aria-label={`${review.name}, враження ${index+1} із ${reviews.length}`} onFocus={()=>move(index)}>
       <div className="review-person"><span className="avatar"><img src={publicAsset("figma/401b2.svg")} alt="" width="30" height="30" /><span>{review.initial}</span></span><h3>{review.name}</h3></div>
       <img className="stars" src={publicAsset('figma/6f960.svg')} alt="5 із 5 зірок" width="90" height="13" />
       <p>{review.text}</p>
