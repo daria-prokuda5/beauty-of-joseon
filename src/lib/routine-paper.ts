@@ -7,7 +7,7 @@ export function drawRoutinePaper(context:CanvasRenderingContext2D,source:CanvasI
   const right=left+imageWidth;
   // This empty strip between scenes contains paper only, in every frame.
   // Use real grain rather than stretching one pixel into vertical streaks.
-  if(artHeight<height)context.drawImage(source,0,950,sourceWidth,100,0,artHeight-1,width,height-artHeight+1);
+  if(artHeight<height)context.drawImage(source,0,sourceHeight*950/1580,sourceWidth,sourceHeight*100/1580,0,artHeight-1,width,height-artHeight+1);
   if(left>0){
     context.save();context.translate(left+1,0);context.scale(-1,1);
     context.drawImage(source,0,0,8,sourceHeight,0,0,left+1,artHeight);

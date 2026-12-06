@@ -13,7 +13,7 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
   const cache=new Map<number,Frame>();
   const pending=new Map<number,AbortController>();
   const attempts=new Map<number,number>();
-  let target=0,direction=1,drawn=-1,raf=0,retry=0,enabled=false,disposed=false,artHeight=990,paperColor='';
+  let target=0,direction=1,drawn=-1,raf=0,retry=0,enabled=false,disposed=false,artHeight=990,pixelArtHeight=990,paperColor='';
 
   function diagnostics(){
     canvas.dataset.cached=String(cache.size);
@@ -25,17 +25,21 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
       .map(offset=>target+offset).filter((index,i,all)=>index>=0&&index<manifest.frameCount&&all.indexOf(index)===i);
   }
   function evict(){
-    const keep=new Set(neighbours());
-    for(const [index,frame] of cache)if(!keep.has(index)){frame.release();cache.delete(index);}
+    // Retain recently decoded frames for reverse scrolling, within a hard cap.
+    while(cache.size>8){
+      const index=[...cache.keys()].sort((a,b)=>Math.abs(b-target)-Math.abs(a-target))[0];
+      cache.get(index)!.release();cache.delete(index);
+    }
     diagnostics();
   }
   function render(){
     raf=0;
     if(disposed)return;
+    pump();
     const frame=cache.get(target);
     if(!frame||drawn===target)return; // Keep the previous pixels while loading.
     try{
-      drawRoutinePaper(context!,frame.source,frame.width,frame.height,canvas.width,canvas.height,artHeight*canvas.width/canvas.clientWidth,paperColor);
+      drawRoutinePaper(context!,frame.source,frame.width,frame.height,canvas.width,canvas.height,pixelArtHeight,paperColor);
       drawn=target;canvas.dataset.frame=String(drawn);onDraw();
     }catch{onError();}
   }
@@ -65,9 +69,11 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
     try{
       const response=await fetch(publicAsset(`images/routine-sequence/frame-${String(index+1).padStart(3,'0')}.webp`),{signal:controller.signal});
       if(!response.ok)throw new Error(`Frame ${index}: HTTP ${response.status}`);
-      frame=await decode(await response.blob(),controller.signal);
+      const blob=await response.blob();
+      if(disposed||!enabled||!neighbours().includes(index))return;
+      frame=await decode(blob,controller.signal);
       if(disposed||!enabled||controller.signal.aborted||!neighbours().includes(index)){frame.release();return;}
-      cache.set(index,frame);evict();schedule();
+      cache.set(index,frame);evict();if(index===target)schedule();
     }catch{
       if(!disposed&&enabled&&(!controller.signal.aborted||timedOut)){
         attempts.set(index,(attempts.get(index)||0)+1);
@@ -98,10 +104,11 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
   return {
     seek(progress:number){
       const next=Math.round(Math.max(0,Math.min(1,progress))*(manifest.frameCount-1));
-      if(next!==target){direction=next>target?1:-1;target=next;clearTimeout(retry);retry=0;}
-      const keep=new Set(neighbours());
-      for(const [index,controller] of pending)if(!keep.has(index))controller.abort();
-      evict();schedule();pump();
+      if(next===target)return;
+      direction=next>target?1:-1;target=next;clearTimeout(retry);retry=0;
+      // Coalesce scroll updates. Let the two in-flight requests finish instead
+      // of repeatedly cancelling them during a fast swipe.
+      diagnostics();schedule();
     },
     activate(){enabled=true;schedule();pump();},
     suspend,
@@ -112,6 +119,7 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
       const width=Math.round(cssWidth*dpr),height=Math.round(cssHeight*dpr);
       const style=getComputedStyle(canvas);
       const nextArtHeight=parseFloat(style.getPropertyValue('--routine-art-height'))||990;
+      pixelArtHeight=nextArtHeight*width/cssWidth;
       paperColor=style.getPropertyValue('--color-media-bg').trim();
       if(canvas.width!==width||canvas.height!==height||artHeight!==nextArtHeight){
         onReset();artHeight=nextArtHeight;

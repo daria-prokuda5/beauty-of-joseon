@@ -1,10 +1,10 @@
 {
-  "frameCount": 120,
-  "width": 640,
-  "height": 1580,
-  "fps": 10,
+  "frameCount": 90,
+  "width": 720,
+  "height": 1776,
+  "fps": 7.5,
   "sourceDuration": 12.041667,
-  "bytes": 2837706,
-  "posterBytes": 30230,
+  "bytes": 2537472,
+  "posterBytes": 35438,
   "sourceSha256": "8371cb0b337ff6dda080d7fcdbbf6b3767ecaa3227f13e904b736a25f41e5e59"
 }

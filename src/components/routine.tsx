@@ -13,6 +13,22 @@ export function Routine(){
   useEffect(()=>{
     const section=root.current!,surface=canvas.current!,pinned=pin.current!;
     const preference=matchMedia('(prefers-reduced-motion: reduce)');
+    const restoreKey='boj-routine-reload';
+    const path=location.pathname+location.search+location.hash;
+    let restoreProgress:number|undefined;
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(restoreKey)||'null');
+      sessionStorage.removeItem(restoreKey);
+      if((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined)?.type==='reload'&&saved?.path===path&&Number.isFinite(saved.progress))restoreProgress=Math.max(0,Math.min(1,saved.progress));
+    }catch{/* Native restoration remains available when storage is blocked. */}
+    const checkpoint=()=>{
+      try{
+        const start=Number(section.dataset.scrollStart),end=Number(section.dataset.scrollEnd);
+        if(end>start&&scrollY>=start&&scrollY<=end&&!document.querySelector('dialog[open]'))sessionStorage.setItem(restoreKey,JSON.stringify({path:location.pathname+location.search+location.hash,progress:(scrollY-start)/(end-start)}));
+        else sessionStorage.removeItem(restoreKey);
+      }catch{/* Optional reload checkpoint only. */}
+    };
+    window.addEventListener('pagehide',checkpoint);
     const clearLayout=()=>{
       for(const key of ['--routine-view','--routine-travel','--routine-scale','--routine-art-height'])section.style.removeProperty(key);
     };
@@ -33,7 +49,7 @@ export function Routine(){
       let disposed=false,near=false,context:ReturnType<typeof import('gsap').gsap.context>|undefined,trigger:Trigger|undefined;
       let travel=0,lastWidth=innerWidth,lastHeight=innerHeight,settleFrame=0;
       let finishSettling=()=>{};
-      const sequence=canvasSequence(surface,()=>{section.dataset.sequenceState='ready';},()=>fallback(),()=>{section.dataset.sequenceState='loading';});
+      const sequence=canvasSequence(surface,()=>{if(section.dataset.sequenceState!=='ready')section.dataset.sequenceState='ready';},()=>fallback(),()=>{section.dataset.sequenceState='loading';});
       const measure=()=>{
         const available=Math.min(990,CSS.supports('height','100svh')?viewport.current!.getBoundingClientRect().height:innerHeight);
         const scale=Math.min(available/990,section.clientWidth/393);
@@ -105,10 +121,15 @@ export function Routine(){
             },
           });
         },section);
+        if(restoreProgress!==undefined&&trigger){
+          const progress=restoreProgress;restoreProgress=undefined;
+          window.scrollTo({top:trigger.start+(trigger.end-trigger.start)*progress,behavior:'instant'});
+          ScrollTrigger.update();
+        }
       })().catch(()=>{if(!disposed)fallback();});
     };
     update();preference.addEventListener('change',update);
-    return()=>{preference.removeEventListener('change',update);cleanup();};
+    return()=>{window.removeEventListener('pagehide',checkpoint);preference.removeEventListener('change',update);cleanup();};
   },[]);
   return <section ref={root} id="routine" className="routine paper routine-scroll scrub-active" data-sequence-state="loading" aria-labelledby="routine-title">
     <noscript><style>{'#routine{height:990px}#routine .routine-pin{height:990px;position:static}#routine .routine-composition{width:min(100%,393px);left:auto;margin-inline:auto;transform:none}'}</style></noscript>
@@ -116,7 +137,7 @@ export function Routine(){
     <div ref={pin} className="routine-pin">
       <div className="routine-media-plane" style={{'--routine-poster-image':`url("${publicAsset('images/routine-sequence/poster.webp')}")`,'--routine-paper-strip-image':`url("${publicAsset('images/routine-sequence/paper-strip.webp')}")`} as CSSProperties}>
         <span className="routine-paper-edge paper-left" aria-hidden="true" /><span className="routine-paper-edge paper-right" aria-hidden="true" /><span className="routine-paper-bottom" aria-hidden="true" />
-        <img className="routine-poster" src={publicAsset('images/routine-sequence/poster.webp')} alt="Три кроки щоденного догляду" width="640" height="1580" />
+        <img className="routine-poster" src={publicAsset('images/routine-sequence/poster.webp')} alt="Три кроки щоденного догляду" width="720" height="1776" />
         <canvas ref={canvas} className="routine-canvas" aria-hidden="true" />
       </div>
       <div className="routine-composition">

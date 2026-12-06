@@ -52,7 +52,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
           const box=el.getBoundingClientRect(),ctx=el.getContext('2d');
           const scale=el.width/el.clientWidth;
           const artHeight=parseFloat(getComputedStyle(el).getPropertyValue('--routine-art-height'))*scale;
-          const seam=(el.width-artHeight*640/1580)/2;
+          const seam=(el.width-artHeight*720/1776)/2;
           let difference=0,samples=0;
           if(seam>4){
             for(const x of [Math.floor(seam),Math.floor(el.width-seam)])for(let row=80;row<Math.min(artHeight,el.height)-60;row+=13){
@@ -84,18 +84,18 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       const captions=await page.locator('.routine-step p').evaluateAll(nodes=>nodes.map(el=>{const board=el.closest('.routine-composition').getBoundingClientRect();return Math.round((el.getBoundingClientRect().top-board.top)/(board.height/990));}));
       assert.deepEqual(captions,[323,600,890]);
       await expect(page.locator('#routine video')).toHaveCount(0);
-      await expect(page.locator('.pin-spacer')).toHaveCount(1);
+      await expect(page.locator('#routine .pin-spacer')).toHaveCount(1);
       assert(requests.every(path=>path.includes('/beauty-of-joseon/images/routine-sequence/')));
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&getComputedStyle(document.body).overflow!=='hidden'));
       // Restore directly into the middle, without a scroll/metadata event.
       await page.reload();await page.waitForFunction(()=>document.querySelector('#routine').dataset.scrollEnd);
-      await page.waitForFunction(()=>{const el=document.querySelector('.routine-canvas');return +el.dataset.frame>=57&&+el.dataset.frame<=62;}).catch(async error=>{throw new Error(`${error.message}: ${JSON.stringify(await page.evaluate(()=>({y:scrollY,state:document.querySelector('#routine').dataset,canvas:document.querySelector('.routine-canvas').dataset})))}`);});
+      await page.waitForFunction(count=>{const el=document.querySelector('.routine-canvas');return Math.abs(+el.dataset.frame-(count-1)/2)<3;},manifest.frameCount).catch(async error=>{throw new Error(`${error.message}: ${JSON.stringify(await page.evaluate(()=>({y:scrollY,state:document.querySelector('#routine').dataset,canvas:document.querySelector('.routine-canvas').dataset})))}`);});
       // A minor height change must not change this instance's scroll distance.
       const before=await range(page);await page.setViewportSize({width,height:790});await page.waitForTimeout(400);
       const after=await range(page);assert.equal(after.end-after.start,before.end-before.start);
       await page.setViewportSize({width:844,height:390});await page.waitForTimeout(400);await jump(page,.66);
       const landscape=await range(page);assert(landscape.view<=390);
-      await expect(page.locator('.pin-spacer')).toHaveCount(1);
+      await expect(page.locator('#routine .pin-spacer')).toHaveCount(1);
       if(name==='chrome'&&width===393){
         await page.setViewportSize({width,height:852});await page.waitForTimeout(400);await jump(page,.3);
         const session=await page.context().newCDPSession(page);
@@ -121,13 +121,13 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       assert(Math.abs(nextTop-(await range(page)).view)<3,'Empty gap after pin');
       await jump(page,1.2);const released=await page.locator('.routine-pin').boundingBox();assert(released.y<0,'Pin did not release');
       await page.emulateMedia({reducedMotion:'reduce'});
-      await expect(page.locator('.pin-spacer')).toHaveCount(0);
+      await expect(page.locator('#routine .pin-spacer')).toHaveCount(0);
       await expect(page.locator('#routine')).not.toHaveClass(/scrub-active/);
       assert(Math.abs(await page.locator('#routine').evaluate(el=>el.getBoundingClientRect().height)-990*Math.min(1,width/393))<.1);
       assert.equal(await page.locator('.routine-canvas').evaluate(el=>getComputedStyle(el).opacity),'0');
       await page.emulateMedia({reducedMotion:'no-preference'});
-      await page.waitForFunction(()=>document.querySelector('.pin-spacer'));
-      await expect(page.locator('.pin-spacer')).toHaveCount(1);await jump(page,.5);
+      await page.waitForFunction(()=>document.querySelector('#routine .pin-spacer'));
+      await expect(page.locator('#routine .pin-spacer')).toHaveCount(1);await jump(page,.5);
       assert.deepEqual(errors,[]);
       reports.push({browser:name,width,frames,captions,requests:requests.length,orientation:true,restoration:true});
       console.log(`${name} ${width}px: canvas pixels forward/reverse, pause, pin/release, bounded cache, reload, resize, captions and reduced motion passed`);
@@ -151,11 +151,11 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
     const reduced=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'});
     const requests=[];reduced.on('request',request=>{if(/routine-sequence\/frame-/.test(request.url()))requests.push(request.url());});
     await reduced.goto(url);await reduced.locator('#routine').scrollIntoViewIfNeeded();await reduced.waitForTimeout(250);
-    assert.equal(requests.length,0);await expect(reduced.locator('.pin-spacer')).toHaveCount(0);await reduced.close();
+    assert.equal(requests.length,0);await expect(reduced.locator('#routine .pin-spacer')).toHaveCount(0);await reduced.close();
     const nojs=await browser.newPage({viewport:{width:393,height:852},javaScriptEnabled:false});
     await nojs.goto(url);
     assert.equal(await nojs.locator('#routine').evaluate(el=>el.getBoundingClientRect().height),990);
-    assert(await nojs.locator('.routine-poster').evaluate(el=>el.complete&&el.naturalWidth===640));
+    assert(await nojs.locator('.routine-poster').evaluate(el=>el.complete&&el.naturalWidth===720));
     await nojs.close();
     for(const failure of ['no-canvas','missing-frames']){
       const page=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'no-preference'});
@@ -163,8 +163,8 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       else await page.route('**/routine-sequence/frame-*.webp',route=>route.abort());
       await page.goto(url);await page.locator('#routine').scrollIntoViewIfNeeded();
       await expect(page.locator('#routine')).toHaveAttribute('data-sequence-state','error',{timeout:15000});
-      await expect(page.locator('.pin-spacer')).toHaveCount(0);
-      assert(await page.locator('.routine-poster').evaluate(el=>el.complete&&el.naturalWidth===640));
+      await expect(page.locator('#routine .pin-spacer')).toHaveCount(0);
+      assert(await page.locator('.routine-poster').evaluate(el=>el.complete&&el.naturalWidth===720));
       await page.locator('#reviews').scrollIntoViewIfNeeded();await expect(page.locator('#reviews')).toBeInViewport();await page.close();
     }
     const slow=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'no-preference'});
