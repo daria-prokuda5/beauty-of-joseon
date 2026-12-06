@@ -18,7 +18,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
    assert(story.media>story.text&&story.mask!=='none');
    await expect(page.locator('.desktop-texture-subtitle')).toBeVisible();
    const texture=await page.locator('.texture').evaluate(el=>({text:el.querySelector('.texture-copy').getBoundingClientRect().right,video:el.querySelector('video').getBoundingClientRect().left,copyX:el.querySelector('.texture-copy').getBoundingClientRect().left,ctaX:el.querySelector('.cta').getBoundingClientRect().left}));
-   assert(texture.video>texture.text&&Math.abs(texture.copyX-texture.ctaX)<1);
+   assert(Math.abs(texture.video)<1&&texture.text<width*.48&&Math.abs(texture.copyX-texture.ctaX)<1);
    const ingredient=page.locator('#ingredients');
    const bounds=await ingredient.evaluate(el=>({start:el.getBoundingClientRect().top+scrollY-document.querySelector('.site-header').offsetHeight,distance:Math.max(720,el.querySelector('.ingredients-pin').offsetHeight*1.25)}));
    await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),bounds.start+20);

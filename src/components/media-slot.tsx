@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { publicAsset } from "@/lib/assets";
 
 type MediaSlotProps = {
@@ -10,27 +10,37 @@ type MediaSlotProps = {
   className?: string;
   src: string;
   playOnce?: boolean;
+  desktopSrc?: string;
+  desktopPoster?: string;
 };
 
-export function MediaSlot({ poster, label, slot, className = "", src, playOnce = false }: MediaSlotProps) {
+export function MediaSlot({ poster, label, slot, className = "", src, playOnce = false, desktopSrc, desktopPoster }: MediaSlotProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const started = useRef(false);
   const finished = useRef(false);
+  const previousSrc = useRef(src);
   // Keep the server render and the first client render on the poster. This also
   // prevents even a brief autoplay before the motion preference is available.
   const [motionAllowed, setMotionAllowed] = useState(false);
+  const [desktopViewport,setDesktopViewport]=useState<boolean|null>(null);
+  const sourceReady=!desktopSrc||desktopViewport!==null;
+  const activeSrc=desktopSrc&&desktopViewport?desktopSrc:src;
+  const activePoster=desktopSrc?(desktopViewport===null?undefined:desktopViewport?desktopPoster:poster):poster;
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = () => setMotionAllowed(!preference.matches);
+    const viewport=window.matchMedia('(min-width:1024px)');
+    const updatePreference = () => {setMotionAllowed(!preference.matches);setDesktopViewport(desktopSrc?viewport.matches:false);};
     updatePreference();
     preference.addEventListener("change", updatePreference);
-    return () => preference.removeEventListener("change", updatePreference);
-  }, []);
+    if(desktopSrc)viewport.addEventListener('change',updatePreference);
+    return () => {preference.removeEventListener("change", updatePreference);viewport.removeEventListener('change',updatePreference);};
+  }, [desktopSrc]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video||!sourceReady) return;
+    if(previousSrc.current!==activeSrc){previousSrc.current=activeSrc;started.current=false;finished.current=false;}
     if (!motionAllowed) {
       video.pause();
       // With src removed, load() restores the poster, including when the OS
@@ -40,7 +50,7 @@ export function MediaSlot({ poster, label, slot, className = "", src, playOnce =
     }
 
     video.muted = true;
-    const play = () => { void video.play().catch(() => { /* Keep the poster if autoplay is blocked. */ }); };
+    const play = () => { void video.play().catch(() => {video.dispatchEvent(new Event('media-playback-failed'));}); };
     if (playOnce && finished.current) {
       const showLastFrame = () => { video.currentTime = Math.max(0, video.duration - 0.001); video.pause(); };
       if (video.readyState >= 1) showLastFrame();
@@ -74,12 +84,14 @@ export function MediaSlot({ poster, label, slot, className = "", src, playOnce =
     }, { threshold: 0.01 });
     observer.observe(video);
     return () => { observer.disconnect(); video.pause(); };
-  }, [motionAllowed, slot, playOnce]);
+  }, [motionAllowed, slot, playOnce, activeSrc, sourceReady]);
 
-  return <video ref={videoRef} className={`media-slot ${className}`} poster={poster} aria-label={label}
-    src={motionAllowed ? publicAsset(src) : undefined}
+  const posterStyle=desktopSrc?{'--poster-mobile':`url("${poster}")`,'--poster-desktop':`url("${desktopPoster}")`} as CSSProperties:undefined;
+  return <video ref={videoRef} className={`media-slot ${className}${desktopSrc?' responsive-video':''}`} poster={activePoster} style={posterStyle} aria-label={label}
+    src={motionAllowed&&sourceReady ? publicAsset(activeSrc) : undefined}
+    data-video-variant={desktopSrc?(desktopViewport===null?'pending':desktopViewport?'desktop':'mobile'):undefined}
     data-video-slot={slot} preload={slot === "hero" && motionAllowed ? "auto" : "none"}
-    autoPlay={motionAllowed && slot === "hero" && !finished.current}
+    autoPlay={motionAllowed&&sourceReady && slot === "hero" && !(finished.current&&previousSrc.current===activeSrc)}
     onEnded={playOnce ? () => { finished.current = true; } : undefined}
     playsInline muted loop={!playOnce} controls={false} disablePictureInPicture disableRemotePlayback />;
 }
