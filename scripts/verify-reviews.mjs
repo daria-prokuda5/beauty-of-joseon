@@ -26,7 +26,13 @@ for(const width of [320,375,393,430,768,1440]){
   assert.deepEqual(actual,palette);
   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';document.querySelector('#reviews').scrollIntoView();});
   const track=page.locator('.review-track'),cards=page.locator('.review');
-  await expect(cards).toHaveCount(2);await expect(page.locator('.swipe-hint')).toHaveCount(0);
+  await expect(cards).toHaveCount(4);await expect(page.locator('.swipe-hint')).toHaveCount(0);
+  await expect(cards.locator('h3')).toHaveText(['Марія','Олена','Анна','Софія']);
+  await expect(cards.nth(2).locator('p')).toHaveText('Дуже легка текстура, швидко вбирається. Використовую після вмивання перед кремом. Подобається, що немає липкості.');
+  await expect(cards.nth(3).locator('p')).toHaveText('Сподобалося, як есенція відчувається на шкірі. Вона водяниста, тому її зручно наносити навіть у кілька шарів.');
+  await expect(page.locator('.review-prototype')).toHaveCount(2);
+  assert.equal(await cards.nth(2).locator('img.stars').count(),0);
+  assert.equal(await cards.nth(3).locator('img.stars').count(),0);
   await expect(cards.first()).toHaveAttribute('data-active','true');
   await page.waitForTimeout(400);
   const positions=await cards.evaluateAll(nodes=>nodes.map(el=>({x:el.getBoundingClientRect().x,right:el.getBoundingClientRect().right,opacity:getComputedStyle(el).opacity,scale:getComputedStyle(el).transform,width:el.offsetWidth,height:el.offsetHeight})));
@@ -34,11 +40,16 @@ for(const width of [320,375,393,430,768,1440]){
   const trackBox=await track.boundingBox();
   assert(positions[1].x<trackBox.x+trackBox.width&&positions[1].right>trackBox.x+trackBox.width,'Adjacent card must peek');
   assert(positions[0].x>=trackBox.x&&positions[0].right<=trackBox.x+trackBox.width);
-  await track.focus();await page.keyboard.press('ArrowRight');
-  await expect(cards.last()).toHaveAttribute('data-active','true');
-  await page.waitForTimeout(750);
-  const centered=await cards.last().evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return Math.abs(a.x+a.width/2-b.x-b.width/2);});
-  assert(centered<2,`Snap failed: ${centered}`);
+  await track.focus();
+  const centered=[];
+  for(let index=1;index<4;index++){
+    await page.keyboard.press('ArrowRight');
+    await expect(cards.nth(index)).toHaveAttribute('data-active','true');
+    await page.waitForTimeout(750);
+    const offset=await cards.nth(index).evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return Math.abs(a.x+a.width/2-b.x-b.width/2);});
+    assert(offset<2,`Snap failed on card ${index+1}: ${offset}`);centered.push(offset);
+    assert(await cards.nth(index).evaluate(el=>el.scrollHeight<=el.clientHeight),'Review text is clipped');
+  }
   await page.keyboard.press('Home');await expect(cards.first()).toHaveAttribute('data-active','true');await page.waitForTimeout(750);
   // Exercise native touch dispatch rather than installing custom drag handlers.
   if(width<600){
@@ -52,8 +63,13 @@ for(const width of [320,375,393,430,768,1440]){
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     };
     const box=await track.boundingBox(),y=box.y+box.height/2;
-    await swipe({x:width-40,y},{x:40,y});
-    await expect(cards.last()).toHaveAttribute('data-active','true');await page.waitForTimeout(750);
+    for(let index=1;index<4;index++){
+      await swipe({x:width-40,y},{x:40,y});
+      await page.waitForTimeout(750);
+      const active=await cards.evaluateAll(nodes=>nodes.findIndex(el=>el.dataset.active==='true'));
+      assert(active>=index,'Touch did not advance to the next review');
+    }
+    await expect(cards.last()).toHaveAttribute('data-active','true');
     const beforeY=await page.evaluate(()=>scrollY),beforeX=await track.evaluate(el=>el.scrollLeft);
     await swipe({x:width/2,y},{x:width/2,y:y-100});await page.waitForTimeout(750);
     assert((await page.evaluate(()=>scrollY))>beforeY,'Vertical scrolling was intercepted');
@@ -66,7 +82,8 @@ for(const width of [320,375,393,430,768,1440]){
   await page.emulateMedia({reducedMotion:'reduce'});
   assert(await cards.evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).transform==='none'&&getComputedStyle(el).transitionDuration==='0s')));
   await track.focus();await page.keyboard.press('Home');await page.keyboard.press('Tab');
-  await expect(cards.first()).toBeFocused();await page.keyboard.press('Tab');await expect(cards.last()).toBeFocused();
+  await expect(cards.first()).toBeFocused();
+  for(let index=1;index<4;index++){await page.keyboard.press('Tab');await expect(cards.nth(index)).toBeFocused();}
   await expect(cards.last()).toHaveAttribute('data-active','true');
   reports.push({width,positions,centered,touch:width<600,reducedMotion:true});
   console.log(`${width}px: palette, peeking, active card, snap, keyboard, reduced motion${width<600?', horizontal/vertical touch':''} passed`);

@@ -48,7 +48,7 @@ await page.keyboard.press('Escape');
 await page.waitForFunction(()=>{const v=document.querySelector('[data-video-slot="hero"]');return v.ended&&v.paused;},null,{timeout:20000});
 await page.emulateMedia({reducedMotion:'reduce'});
 await expect(page.locator('#routine')).not.toHaveClass(/scrub-active/);
-assert.equal(await page.locator('#routine').evaluate(el=>el.getBoundingClientRect().height),990);
+assert(Math.abs(await page.locator('#routine').evaluate(el=>el.getBoundingClientRect().height)-990*Math.min(1,width/393))<.1);
 reports.push({browser:name,width,reveal});console.log(`${name} ${width}px: reveal, no duplicate cart, single Hero playback and reduced motion passed`);
 await page.close();
 }

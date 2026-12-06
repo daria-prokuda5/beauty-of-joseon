@@ -16,7 +16,7 @@ try {
     page.on('request',r=>{if(r.method()!=='GET')mutations.push(`${r.method()} ${r.url()}`);});
     await page.goto(url,{waitUntil:'networkidle'});
     await page.evaluate(()=>document.fonts.ready);
-    const geometry=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,captions:[...document.querySelectorAll('.routine-step p')].map(el=>el.getBoundingClientRect().y-el.closest('section').getBoundingClientRect().y)}));
+    const geometry=await page.evaluate(()=>({width:innerWidth,documentWidth:document.documentElement.scrollWidth,captions:[...document.querySelectorAll('.routine-step p')].map(el=>{const board=el.closest('.routine-composition').getBoundingClientRect();return Math.round((el.getBoundingClientRect().y-board.y)/(board.height/990));})}));
     assert.equal(geometry.width,geometry.documentWidth);
     assert.deepEqual(geometry.captions,[323,600,890]);
 

@@ -1,5 +1,6 @@
 import {publicAsset} from './assets';
 import manifest from './routine-sequence.json';
+import {drawRoutinePaper} from './routine-paper';
 
 type Frame={source:CanvasImageSource;width:number;height:number;release:()=>void};
 const CONCURRENCY=2;
@@ -12,7 +13,7 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
   const cache=new Map<number,Frame>();
   const pending=new Map<number,AbortController>();
   const attempts=new Map<number,number>();
-  let target=0,direction=1,drawn=-1,raf=0,retry=0,enabled=false,disposed=false;
+  let target=0,direction=1,drawn=-1,raf=0,retry=0,enabled=false,disposed=false,artHeight=990,paperColor='';
 
   function diagnostics(){
     canvas.dataset.cached=String(cache.size);
@@ -33,11 +34,8 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
     if(disposed)return;
     const frame=cache.get(target);
     if(!frame||drawn===target)return; // Keep the previous pixels while loading.
-    const scale=Math.max(canvas.width/frame.width,canvas.height/frame.height);
-    const width=frame.width*scale,height=frame.height*scale;
-    // Same cover composition as the source section; no watermark clipping.
     try{
-      context!.drawImage(frame.source,(canvas.width-width)/2,(canvas.height-height)/2,width,height);
+      drawRoutinePaper(context!,frame.source,frame.width,frame.height,canvas.width,canvas.height,artHeight*canvas.width/canvas.clientWidth,paperColor);
       drawn=target;canvas.dataset.frame=String(drawn);onDraw();
     }catch{onError();}
   }
@@ -108,10 +106,17 @@ export function canvasSequence(canvas:HTMLCanvasElement,onDraw:()=>void,onError:
     activate(){enabled=true;schedule();pump();},
     suspend,
     resize(){
-      const dpr=Math.min(window.devicePixelRatio||1,1.5);
-      const width=Math.min(manifest.width,Math.round(canvas.clientWidth*dpr));
-      const height=Math.round(width*990/canvas.clientWidth);
-      if(canvas.width!==width||canvas.height!==height){onReset();canvas.width=width;canvas.height=height;drawn=-1;schedule();}
+      if(disposed)return;
+      const cssWidth=canvas.clientWidth,cssHeight=canvas.clientHeight;
+      const dpr=Math.min(window.devicePixelRatio||1,1.5,Math.sqrt(2800000/(cssWidth*cssHeight)));
+      const width=Math.round(cssWidth*dpr),height=Math.round(cssHeight*dpr);
+      const style=getComputedStyle(canvas);
+      const nextArtHeight=parseFloat(style.getPropertyValue('--routine-art-height'))||990;
+      paperColor=style.getPropertyValue('--color-media-bg').trim();
+      if(canvas.width!==width||canvas.height!==height||artHeight!==nextArtHeight){
+        onReset();artHeight=nextArtHeight;
+        canvas.width=width;canvas.height=height;drawn=-1;delete canvas.dataset.frame;schedule();
+      }
     },
     destroy(){disposed=true;cancelAnimationFrame(raf);suspend();canvas.width=1;canvas.height=1;},
   };

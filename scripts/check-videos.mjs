@@ -22,6 +22,7 @@ for(let index=1;index<=sequence.frameCount;index++){
 }
 if(bytes!==sequence.bytes)missing.push('routine sequence: incorrect total size');
 if((await stat('public/images/routine-sequence/poster.webp').catch(()=>null))?.size!==sequence.posterBytes)missing.push('routine sequence: final poster');
+if(!(await stat('public/images/routine-sequence/paper-strip.webp').catch(()=>null))?.size)missing.push('routine sequence: blank paper strip');
 if (missing.length) {
   console.error(`Missing required video files:\n${missing.join('\n')}`);
   process.exitCode = 1;

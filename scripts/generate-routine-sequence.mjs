@@ -16,6 +16,12 @@ if(encoded.status!==0)throw new Error('FFmpeg could not extract the routine sequ
 let bytes=0;
 for(let index=1;index<=frameCount;index++)bytes+=(await stat(`${directory}/frame-${String(index).padStart(3,'0')}.webp`)).size;
 await writeFile(`${directory}/poster.webp`,await readFile(`${directory}/frame-120.webp`));
+const paper=spawnSync(process.env.FFMPEG_PATH||'ffmpeg',[
+  '-hide_banner','-loglevel','error','-y','-i',`${directory}/poster.webp`,
+  '-vf','crop=640:100:0:950','-frames:v','1','-c:v','libwebp','-quality','80',`${directory}/paper-strip.webp`,
+],{stdio:'inherit'});
+if(paper.error)throw paper.error;
+if(paper.status!==0)throw new Error('FFmpeg could not extract the blank paper strip');
 const manifest={frameCount,width:640,height:1580,fps:10,sourceDuration:12.041667,bytes,posterBytes:(await stat(`${directory}/poster.webp`)).size,sourceSha256:createHash('sha256').update(await readFile('public/videos/routine.mp4')).digest('hex')};
 await writeFile('src/lib/routine-sequence.json',JSON.stringify(manifest,null,2)+'\n');
 console.log(manifest);

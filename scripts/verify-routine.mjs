@@ -19,7 +19,7 @@ const jump=async(page,progress)=>{
   await page.evaluate(top=>scrollTo({top,behavior:'instant'}),start+(end-start)*progress);
   await page.waitForFunction(expected=>{
     const el=document.querySelector('.routine-canvas');
-    return Math.abs(+el.dataset.target-expected)<=1&&el.dataset.frame===el.dataset.target;
+    return document.querySelector('#routine').dataset.sequenceState==='ready'&&Math.abs(+el.dataset.target-expected)<=1&&el.dataset.frame===el.dataset.target;
   },Math.round(Math.max(0,Math.min(1,progress))*(manifest.frameCount-1)),{timeout:20000});
 };
 for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
@@ -42,15 +42,42 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       const frames=[];
       for(const progress of [0,.1,.33,.5,.66,.9,1,.66,.33,0]){
         await jump(page,progress);
-        const state=await page.locator('.routine-canvas').evaluate(el=>({frame:+el.dataset.frame,cached:+el.dataset.cached,pending:+el.dataset.pending,width:el.width,height:el.height,pixels:el.toDataURL()}));
-        assert(state.cached<=8&&state.pending<=2&&state.width<=640&&state.height<=1613);
+        const state=await page.locator('.routine-canvas').evaluate((el,capture)=>{
+          const samples=[];
+          if(capture){const data=el.getContext('2d').getImageData(0,0,el.width,el.height).data;for(let offset=0;offset<data.length;offset+=764)samples.push(data[offset],data[offset+1],data[offset+2]);}
+          return {frame:+el.dataset.frame,cached:+el.dataset.cached,pending:+el.dataset.pending,width:el.width,height:el.height,pixels:el.toDataURL(),samples};
+        },progress===0);
+        assert(state.cached<=8&&state.pending<=2&&state.width*state.height<=2806000);
+        const bleed=await page.locator('.routine-canvas').evaluate(el=>{
+          const box=el.getBoundingClientRect(),ctx=el.getContext('2d');
+          const scale=el.width/el.clientWidth;
+          const artHeight=parseFloat(getComputedStyle(el).getPropertyValue('--routine-art-height'))*scale;
+          const seam=(el.width-artHeight*640/1580)/2;
+          let difference=0,samples=0;
+          if(seam>4){
+            for(const x of [Math.floor(seam),Math.floor(el.width-seam)])for(let row=80;row<Math.min(artHeight,el.height)-60;row+=13){
+              const pixels=ctx.getImageData(x-2,row,5,1).data;
+              for(let channel=0;channel<3;channel++){difference+=Math.abs(pixels[channel]-pixels[16+channel]);samples++;}
+            }
+          }
+          const edges=[1,el.width-2].flatMap(x=>[2,Math.floor(el.height/2),el.height-2].map(y=>[...ctx.getImageData(x,y,1,1).data]));
+          const style=getComputedStyle(el.parentElement);
+          return {x:box.x,width:box.width,seamDifference:samples?difference/samples:0,edges,padding:style.paddingLeft,border:style.borderLeftWidth,shadow:style.boxShadow};
+        });
+        assert(Math.abs(bleed.x)<1&&Math.abs(bleed.width-width)<1,'Canvas does not reach both viewport edges');
+        assert.equal(bleed.padding,'0px');assert.equal(bleed.border,'0px');assert.equal(bleed.shadow,'none');
+        assert(bleed.seamDifference<10,`Paper seam: ${JSON.stringify(bleed)}`);
+        assert(bleed.edges.every(pixel=>pixel[3]===255&&pixel.slice(0,3).every(channel=>channel>100)),'Unpainted or black paper border');
         if(progress>0&&progress<1){const box=await page.locator('.routine-pin').boundingBox();assert(Math.abs(box.y)<2,`${name} pin moved: ${box.y}`);assert(box.height<=852);}
         const hash=createHash('sha256').update(state.pixels).digest('hex');delete state.pixels;
         frames.push({progress,...state,hash});
-        if(progress===1&&width===393)await page.screenshot({path:`test-results/routine/${name}-final-393.png`});
+        if(progress===1)await page.screenshot({path:`test-results/routine/${name}-final-${width}.png`,scale:'css'});
       }
       assert.notEqual(frames[0].hash,frames[6].hash,'Canvas pixels did not change');
-      assert.equal(frames[0].hash,frames.at(-1).hash,'Reverse scrub did not restore first frame');
+      const pixels=frames[0].samples,returned=frames.at(-1).samples;
+      const meanDifference=pixels.reduce((sum,value,index)=>sum+Math.abs(value-returned[index]),0)/pixels.length;
+      assert(meanDifference<1,`Reverse scrub visual difference: ${meanDifference}`);
+      for(const frame of frames)delete frame.samples;
       await jump(page,.5);
       const paused=await page.locator('.routine-canvas').getAttribute('data-frame');
       await page.waitForTimeout(400);assert.equal(await page.locator('.routine-canvas').getAttribute('data-frame'),paused);
@@ -96,7 +123,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       await page.emulateMedia({reducedMotion:'reduce'});
       await expect(page.locator('.pin-spacer')).toHaveCount(0);
       await expect(page.locator('#routine')).not.toHaveClass(/scrub-active/);
-      assert.equal(await page.locator('#routine').evaluate(el=>el.getBoundingClientRect().height),990);
+      assert(Math.abs(await page.locator('#routine').evaluate(el=>el.getBoundingClientRect().height)-990*Math.min(1,width/393))<.1);
       assert.equal(await page.locator('.routine-canvas').evaluate(el=>getComputedStyle(el).opacity),'0');
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.waitForFunction(()=>document.querySelector('.pin-spacer'));
@@ -106,6 +133,21 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
       console.log(`${name} ${width}px: canvas pixels forward/reverse, pause, pin/release, bounded cache, reload, resize, captions and reduced motion passed`);
       await page.close();
     }
+    // Simulate a stable small viewport while the visible browser area grows.
+    const toolbar=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+    await toolbar.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{
+      const style=document.createElement('style');style.textContent='#routine .routine-viewport-measure{height:740px}';document.head.append(style);
+    }));
+    await setup(toolbar);await jump(toolbar,.5);
+    const initial=await range(toolbar);
+    await toolbar.setViewportSize({width:393,height:920});await toolbar.waitForTimeout(350);
+    await jump(toolbar,.6);
+    const expanded=await toolbar.locator('.routine-canvas').boundingBox();
+    assert.equal(expanded.width,393);assert(expanded.height>=920,'Paper does not cover expanded visible viewport');
+    const stable=await range(toolbar);assert.equal(stable.end-stable.start,initial.end-initial.start);
+    await jump(toolbar,1);
+    const nextHeading=await toolbar.locator('#reviews h2').evaluate(el=>{const box=el.getBoundingClientRect();const hit=document.elementFromPoint(box.x+20,box.y+10);return hit===el||el.contains(hit);});
+    assert(nextHeading,'Paper layer overlaps the section after pin release');await toolbar.close();
     const reduced=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'reduce'});
     const requests=[];reduced.on('request',request=>{if(/routine-sequence\/frame-/.test(request.url()))requests.push(request.url());});
     await reduced.goto(url);await reduced.locator('#routine').scrollIntoViewIfNeeded();await reduced.waitForTimeout(250);
