@@ -4,7 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 
 const siteUrl = process.env.TEST_URL || 'http://127.0.0.1:4173/beauty-of-joseon/';
 const prefix = new URL(siteUrl).pathname.replace(/\/$/, '');
-const slots = ['hero', 'history', 'ginseng', 'niacinamide', 'adenosine', 'texture'];
+// The pinned ingredient composition is covered by verify-ingredient-transition.mjs.
+const slots = ['hero', 'history', 'texture'];
 const once = ['hero', 'history'];
 const browser = await chromium.launch({ channel:'chrome', headless:true });
 const reports = [];
@@ -40,7 +41,7 @@ try {
           intrinsicWidth:video.videoWidth, intrinsicHeight:video.videoHeight, fit:getComputedStyle(video).objectFit,
           muted:video.muted, inline:video.playsInline, loop:video.loop, controls:video.controls};
       });
-      assert.equal(info.src, `${prefix}/videos/${slot==='hero'?'kling_20261206_VIDEO_Create_a_s_1319_0':slot}.mp4`);
+      assert.equal(info.src, `${prefix}/videos/${slot==='hero'?'Adobe Express 2026-12-06 18.33.34':slot}.mp4`);
       assert(info.muted && info.inline && info.loop===!once.includes(slot) && !info.controls);
       if(width===393) {
         if(slot!=='history') {

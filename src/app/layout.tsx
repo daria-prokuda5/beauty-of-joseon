@@ -12,6 +12,7 @@ import "./tokens.css";
 import "./globals.css";
 import "./shop.css";
 import "./motion.css";
+import "./ingredients.css";
 
 export const metadata: Metadata = {
   title: "Ginseng Essence Water — Beauty of Joseon",

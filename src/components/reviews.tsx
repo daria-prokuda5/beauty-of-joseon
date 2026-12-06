@@ -46,7 +46,8 @@ export function Reviews({reviews}:{reviews:Review[]}){
     }}>
     {reviews.map((review,index)=><article className="review" key={review.name} data-active={active===index} tabIndex={0} aria-label={`${review.name}, відгук ${index+1} із ${reviews.length}`} onFocus={()=>move(index)}>
       <div className="review-person"><span className="avatar"><img src={publicAsset("figma/401b2.svg")} alt="" width="30" height="30" /><span>{review.initial}</span></span><h3>{review.name}</h3></div>
-      {review.prototype?<span className="stars review-prototype">Текст для прототипу</span>:<img className="stars" src={publicAsset(`figma/${review.stars}`)} alt={review.rating} width="90" height="13" />}
+      <img className="stars" src={publicAsset('figma/6f960.svg')} alt="5 із 5 зірок" width="90" height="13" />
+      {review.prototype&&<span className="review-prototype">Текст для прототипу</span>}
       <p>{review.text}</p>
     </article>)}
   </div>;

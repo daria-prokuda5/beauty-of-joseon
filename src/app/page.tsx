@@ -1,6 +1,7 @@
 import { Hero } from "@/components/hero";
 import { Routine } from "@/components/routine";
 import { Reviews } from "@/components/reviews";
+import { Ingredients } from "@/components/ingredients";
 import { MediaSlot } from "@/components/media-slot";
 import { publicAsset } from "@/lib/assets";
 import { Faq, FooterLinks, IngredientsButton, PurchaseControls } from "@/components/landing-controls";
@@ -35,16 +36,7 @@ export default function Home() {
         <p className="story-description">Його корінь росте роками й здавна входить до головних рослин традиційної корейської медицини. У цій есенції — його вода та екстракти.</p>
       </section>
 
-      <section id="ingredients" className="ingredients" aria-labelledby="ingredients-title">
-        <h2 id="ingredients-title" className="text-center">Склад і дія</h2>
-        <div className="ingredient-grid">
-          {ingredients.map(item => <article className="ingredient text-center" key={item.slot}>
-            <MediaSlot slot={item.slot} src={`videos/${item.slot}.mp4`} poster={asset(item.image)} label={item.title} />
-            <h3>{item.title}</h3><p>{item.text}</p>
-          </article>)}
-        </div>
-        <IngredientsButton />
-      </section>
+      <Ingredients items={ingredients} />
 
       <section className="texture relative overflow-hidden" aria-labelledby="texture-title">
         <MediaSlot slot="texture" src="videos/texture.mp4" poster={asset("9ac7c.png")} label="Легка водяниста текстура есенції" className="texture-media" />

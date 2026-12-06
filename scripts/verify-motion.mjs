@@ -53,7 +53,7 @@ reports.push({browser:name,width,reveal});console.log(`${name} ${width}px: revea
 await page.close();
 }
 const failure=await browser.newPage({viewport:{width:393,height:852},reducedMotion:'no-preference'});
-await failure.route('**/*kling_20261206*',route=>route.abort());
+await failure.route('**/videos/Adobe*',route=>route.abort());
 await failure.goto(url);
 await expect(failure.locator('.hero')).toHaveAttribute('data-hero-visible','true',{timeout:3500});
 await failure.close();

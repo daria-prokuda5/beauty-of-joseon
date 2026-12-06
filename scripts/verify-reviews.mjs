@@ -31,8 +31,8 @@ for(const width of [320,375,393,430,768,1440]){
   await expect(cards.nth(2).locator('p')).toHaveText('Дуже легка текстура, швидко вбирається. Використовую після вмивання перед кремом. Подобається, що немає липкості.');
   await expect(cards.nth(3).locator('p')).toHaveText('Сподобалося, як есенція відчувається на шкірі. Вона водяниста, тому її зручно наносити навіть у кілька шарів.');
   await expect(page.locator('.review-prototype')).toHaveCount(2);
-  assert.equal(await cards.nth(2).locator('img.stars').count(),0);
-  assert.equal(await cards.nth(3).locator('img.stars').count(),0);
+  assert.equal(await cards.nth(2).locator('img.stars').count(),1);
+  assert.equal(await cards.nth(3).locator('img.stars').count(),1);
   await expect(cards.first()).toHaveAttribute('data-active','true');
   await page.waitForTimeout(400);
   const positions=await cards.evaluateAll(nodes=>nodes.map(el=>({x:el.getBoundingClientRect().x,right:el.getBoundingClientRect().right,opacity:getComputedStyle(el).opacity,scale:getComputedStyle(el).transform,width:el.offsetWidth,height:el.offsetHeight})));
