@@ -27,7 +27,7 @@ export function Hero(){
     return()=>{clearTimeout(fallback);motion.removeEventListener('change',preference);video.removeEventListener('playing',playing);video.removeEventListener('timeupdate',progress);video.removeEventListener('error',show);video.removeEventListener('ended',show);video.removeEventListener('waiting',waiting);video.removeEventListener('media-playback-failed',show);};
   },[]);
   return <section ref={root} className="hero relative" data-hero-visible={visible} aria-labelledby="hero-title">
-    <MediaSlot slot="hero" playOnce src="videos/kling_20261207_VIDEO_A_smooth_5_1372_0.mp4" poster={publicAsset("videos/posters/hero-mobile.webp")} desktopSrc="videos/kling_20261207_VIDEO_A_smooth_5_1366_0.mp4" desktopPoster={publicAsset("videos/posters/hero-desktop.webp")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
+    <MediaSlot slot="hero" playOnce src="videos/Adobe Express 2026-12-07 00.20.10.mp4" poster={publicAsset("videos/posters/hero-mobile.webp")} desktopSrc="videos/Adobe Express 2026-12-07 00.57.43.mp4" desktopPoster={publicAsset("videos/posters/hero-desktop.webp")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
     <div className="hero-copy page-inset hero-reveal"><h1 id="hero-title">Женьшень для шкіри</h1><p className="hero-description">Легка есенція для щоденного<br />зволоження.</p><p className="product-identity">Ginseng Essence Water · 150 мл</p></div>
     <button type="button" className="cta hero-cta hero-reveal" onClick={buyNow}>Купити</button>
   </section>;

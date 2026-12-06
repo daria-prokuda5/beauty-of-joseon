@@ -38,7 +38,7 @@ export default function Home() {
       <Ingredients items={ingredients} />
 
       <section className="texture relative overflow-hidden" aria-labelledby="texture-title">
-        <MediaSlot slot="texture" src="videos/texture.mp4" poster={asset("9ac7c.png")} desktopSrc="videos/kling_20261207_VIDEO_A_5_second_1441_0.mp4" desktopPoster={publicAsset("videos/posters/texture-desktop.webp")} label="Легка водяниста текстура есенції" className="texture-media" />
+        <MediaSlot slot="texture" src="videos/texture.mp4" poster={asset("9ac7c.png")} desktopSrc="videos/Adobe Express 2026-12-07 00.28.27.mp4" desktopPoster={publicAsset("videos/posters/texture-desktop.webp")} label="Легка водяниста текстура есенції" className="texture-media" />
         <div className="texture-copy page-inset"><h2 id="texture-title">Легка водяниста текстура</h2><p className="desktop-texture-subtitle">Розподіляється по шкірі без відчуття важкості.</p></div>
         <BuyButton className="texture-cta" />
       </section>

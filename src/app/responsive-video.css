@@ -4,7 +4,7 @@
 @media(min-width:1024px) {
   .responsive-video { background-image:var(--poster-desktop); }
   main>.hero { max-width:none; width:100%; margin-inline:0; height:calc(100vh - var(--site-header-height)); height:calc(100svh - var(--site-header-height)); min-height:440px; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; align-content:center; gap:24px; padding:48px var(--desktop-gutter); }
-  .hero-media.responsive-video { object-position:60% 75%; background-position:60% 75%; }
+  .hero-media.responsive-video { object-position:center bottom; background-position:center bottom; }
   .hero-copy { grid-column:1; grid-row:1; width:min(440px,42%); max-width:none; padding:0; margin:0; }
   .hero h1 { min-height:0; max-width:none; font-size:clamp(36px,3.1vw,48px); line-height:1.25; }
   .hero-description { margin-top:16px; }

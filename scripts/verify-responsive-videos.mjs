@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import {chromium,webkit,expect} from '@playwright/test';
 import {mkdir,readFile,access} from 'node:fs/promises';
 const url=process.env.TEST_URL||'http://127.0.0.1:4182/beauty-of-joseon/';
-const desktop='kling_20261207_VIDEO_A_smooth_5_1366_0.mp4',mobile='kling_20261207_VIDEO_A_smooth_5_1372_0.mp4',texture='kling_20261207_VIDEO_A_5_second_1441_0.mp4';
+const desktop='Adobe Express 2026-12-07 00.57.43.mp4',mobile='Adobe Express 2026-12-07 00.20.10.mp4',texture='Adobe Express 2026-12-07 00.28.27.mp4';
 await mkdir('test-results/responsive-videos',{recursive:true});
 for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
  const browser=await type.launch(name==='chrome'?{channel:'chrome',headless:true}:{headless:true});
  try{
   for(const [width,height] of name==='chrome'?[[1024,900],[1280,900],[1440,900],[1920,900],[320,568],[375,667],[390,844],[393,852],[430,932]]:[[1024,900],[1920,900],[390,844]]){
-   const page=await browser.newPage({viewport:{width,height}}),requests=[],errors=[];
+   const page=await browser.newPage({viewport:{width,height},hasTouch:width<1024,isMobile:width<1024}),requests=[],errors=[];
    page.on('request',r=>{if(r.url().includes('.mp4'))requests.push(decodeURI(r.url()));});page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(url);const hero=page.locator('.hero'),video=hero.locator('video'),isDesktop=width>=1024;
+   await page.goto(url,{waitUntil:'domcontentloaded'});const hero=page.locator('.hero'),video=hero.locator('video'),isDesktop=width>=1024;
    await expect(video).toHaveAttribute('data-video-variant',isDesktop?'desktop':'mobile');
    await expect(video).toHaveAttribute('src',`/beauty-of-joseon/videos/${isDesktop?desktop:mobile}`);
    await expect(hero).toHaveAttribute('data-hero-visible','true',{timeout:10000});
