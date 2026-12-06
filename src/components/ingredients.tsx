@@ -41,7 +41,7 @@ export function Ingredients({items}:{items:readonly Ingredient[]}){
           gsap.set(Array.from(texts).slice(1),{autoAlpha:0,y:12});
           const timeline=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{
             id:'ingredients-circle',trigger:section,pin:section.querySelector<HTMLElement>('.ingredients-pin'),
-            start:'top top',end:()=>`+=${Math.max(1000,section.querySelector<HTMLElement>('.ingredients-pin')!.offsetHeight*2)}`,
+            start:()=>`top ${document.querySelector<HTMLElement>('.site-header')?.offsetHeight||0}px`,end:()=>`+=${Math.max(1000,section.querySelector<HTMLElement>('.ingredients-pin')!.offsetHeight*2)}`,
             scrub:true,invalidateOnRefresh:true,anticipatePin:1,refreshPriority:1,
             onUpdate:self=>{
               const next=self.progress<.375?0:self.progress<.70834?1:2;

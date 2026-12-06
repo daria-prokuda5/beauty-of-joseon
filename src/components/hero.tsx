@@ -3,7 +3,6 @@
 import {useEffect,useRef,useState} from "react";
 import {publicAsset} from "@/lib/assets";
 import {MediaSlot} from "./media-slot";
-import {SiteHeader} from "./landing-controls";
 import {useShop} from "./shop-provider";
 
 export function Hero(){
@@ -26,9 +25,8 @@ export function Hero(){
     video.addEventListener('error',show);video.addEventListener('ended',show);video.addEventListener('waiting',waiting);
     return()=>{clearTimeout(fallback);motion.removeEventListener('change',preference);video.removeEventListener('playing',playing);video.removeEventListener('timeupdate',progress);video.removeEventListener('error',show);video.removeEventListener('ended',show);video.removeEventListener('waiting',waiting);};
   },[]);
-  return <section ref={root} className="hero relative overflow-hidden" data-hero-visible={visible} aria-labelledby="hero-title">
+  return <section ref={root} className="hero relative" data-hero-visible={visible} aria-labelledby="hero-title">
     <MediaSlot slot="hero" playOnce src="videos/Adobe Express 2026-12-06 18.33.34.mp4" poster={publicAsset("videos/posters/hero-adobe.webp")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" />
-    <SiteHeader />
     <div className="hero-copy page-inset hero-reveal"><h1 id="hero-title">Женьшень для шкіри</h1><p className="hero-description">Легка есенція для щоденного<br />зволоження.</p><p className="product-identity">Ginseng Essence Water · 150 мл</p></div>
     <button type="button" className="cta hero-cta hero-reveal" onClick={buyNow}>Купити</button>
   </section>;

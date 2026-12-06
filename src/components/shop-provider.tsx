@@ -26,24 +26,39 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const originScroll=useRef(0);
   const editing=useRef(false);
   const previousPanel=useRef<Panel|null>(null);
+  const [menuClosing,setMenuClosing]=useState(false);
+  const menuTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  useEffect(()=>()=>clearTimeout(menuTimer.current),[]);
+  useEffect(()=>{if(panel!=="menu"){clearTimeout(menuTimer.current);setMenuClosing(false);}},[panel]);
+  function afterMenu(action:()=>void){
+    if(panel!=="menu"||matchMedia('(prefers-reduced-motion: reduce)').matches){action();return;}
+    if(menuClosing)return;
+    setMenuClosing(true);
+    menuTimer.current=setTimeout(()=>{setMenuClosing(false);action();},320);
+  }
 
-  function open(next:Panel, replace=false) {
+  function open(next:Panel, replace=false, menuFinished=false) {
+    if(panel==="menu"&&next!=="menu"&&!menuFinished){afterMenu(()=>open(next,replace,true));return;}
     if (!hashPanel()) {origin.current=window.location.hash.slice(1)||"top";originScroll.current=window.scrollY;}
     if(replace) { window.history.replaceState(null,"",`#${next}`); setPanel(next); }
     else if(window.location.hash!==`#${next}`) {window.history.pushState(null,"",`#${next}`);setPanel(next);}
     else setPanel(next);
   }
   function go(section:string) {
+    afterMenu(()=>{
     editing.current=false;
     window.location.hash=section;
     setPanel(null);
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById(section)?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})));
+    });
   }
   const close=()=>{
+    afterMenu(()=>{
     editing.current=false;
     window.history.pushState(null,"",`${window.location.pathname}${window.location.search}#${origin.current}`);
     setPanel(null);
     requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:originScroll.current,behavior:"instant"})));
+    });
   };
   const setSelected=(value:number)=>setSelectedState(quantity(value));
   const add=()=> { setCount(value=>quantity(value+selected)); setAnnouncement("Товар додано в кошик"); open("cart"); };
@@ -117,7 +132,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   function field(key:keyof Draft,label:string,placeholder:string,type="text",autocomplete?:string) {
     return <div className={`flow-field ${errors[key]?"has-error":""}`}>
       <label htmlFor={`checkout-${key}`}>{label}</label>
-      <input id={`checkout-${key}`} name={key} type={type} autoComplete={autocomplete} inputMode={type==="tel"?"tel":type==="email"?"email":"text"} value={String(draft[key])} placeholder={placeholder} maxLength={200}
+      <input id={`checkout-${key}`} name={key} type={type} autoComplete={autocomplete} inputMode={type==="tel"?"tel":type==="email"?"email":"text"} value={String(draft[key])} placeholder={placeholder} maxLength={200} disabled={key==="branch"&&!draft.city.trim()}
         onChange={event=>update(key,event.target.value)} aria-invalid={!!errors[key]} aria-describedby={errors[key]?`error-${key}`:undefined} required />
       {errors[key]&&<p className="field-error" id={`error-${key}`} role="alert">{errors[key]}</p>}
     </div>;
@@ -137,7 +152,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={{count,selected,setSelected,add,buyNow,open,go}}>
     {children}
     <span className="sr-only" role="status">{announcement}</span>
-    <dialog ref={dialog} className="flow-dialog" aria-labelledby="flow-title" onCancel={event=>{event.preventDefault();close();}}
+    <dialog ref={dialog} className="flow-dialog" data-panel={panel} data-menu-closing={menuClosing} aria-labelledby="flow-title" onCancel={event=>{event.preventDefault();close();}}
       onKeyDown={event=>{
         if(event.key!=="Tab")return;
         const items=[...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length>0);
@@ -190,9 +205,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
               <Choice name="delivery" value="branch" selected={draft.delivery} onChange={value=>update("delivery",value)} title="До відділення / поштомату" description="Вартість — за тарифом обраного перевізника" />
               <Choice name="delivery" value="courier" selected={draft.delivery} onChange={value=>update("delivery",value)} title="Кур’єром за адресою" description="Наявність і вартість уточнюються" />
             </fieldset>
-            {field("city","Місто / населений пункт","Київ","text","address-level2")}
+            {field("city","Місто / населений пункт","Оберіть місто","text","address-level2")}
             <div className="flow-field"><label htmlFor="checkout-carrier">Служба доставки</label><select id="checkout-carrier" name="carrier" value={draft.carrier} onChange={event=>update("carrier",event.target.value)}><option>Нова пошта</option><option>Укрпошта</option></select></div>
-            {draft.delivery==="branch"?field("branch","Відділення або поштомат","Відділення №12"):field("address","Адреса доставки","Вулиця, будинок, квартира","text","street-address")}
+            {draft.delivery==="branch"?field("branch","Відділення або поштомат","Оберіть відділення"):field("address","Адреса доставки","Вулиця, будинок, квартира","text","street-address")}
             <p className="flow-note delivery-note">Доставка сплачується окремо за тарифом перевізника. Ціна товару — {money(PRICE)}.</p>
             <button className="cta flow-primary" type="submit">{editing.current?"Повернутися до перевірки":"Далі · до оплати"}</button><button type="button" className="flow-secondary" onClick={back}>← Повернутися до контактів</button>
           </form>}

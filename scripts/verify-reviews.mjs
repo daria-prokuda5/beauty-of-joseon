@@ -30,7 +30,8 @@ for(const width of [320,375,393,430,768,1440]){
   await expect(cards.locator('h3')).toHaveText(['Марія','Олена','Анна','Софія']);
   await expect(cards.nth(2).locator('p')).toHaveText('Дуже легка текстура, швидко вбирається. Використовую після вмивання перед кремом. Подобається, що немає липкості.');
   await expect(cards.nth(3).locator('p')).toHaveText('Сподобалося, як есенція відчувається на шкірі. Вона водяниста, тому її зручно наносити навіть у кілька шарів.');
-  await expect(page.locator('.review-prototype')).toHaveCount(2);
+  await expect(page.locator('.review-prototype')).toHaveCount(0);
+  await expect(page.locator('.reviews-note')).toHaveText('Приклади відгуків');
   assert.equal(await cards.nth(2).locator('img.stars').count(),1);
   assert.equal(await cards.nth(3).locator('img.stars').count(),1);
   await expect(cards.first()).toHaveAttribute('data-active','true');

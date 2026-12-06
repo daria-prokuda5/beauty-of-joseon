@@ -4,7 +4,8 @@ import { Reviews } from "@/components/reviews";
 import { Ingredients } from "@/components/ingredients";
 import { MediaSlot } from "@/components/media-slot";
 import { publicAsset } from "@/lib/assets";
-import { Faq, FooterLinks, IngredientsButton, PurchaseControls } from "@/components/landing-controls";
+import { Faq, FooterLinks, PurchaseControls, SiteHeader } from "@/components/landing-controls";
+import { StoryLabels } from "@/components/story-labels";
 
 const asset = (file: string) => publicAsset(`figma/${file}`);
 const ingredients = [
@@ -24,15 +25,13 @@ export default function Home() {
   return (
     <main id="top">
       <a className="skip-link" href="#ingredients">Перейти до складу</a>
+      <SiteHeader />
       <Hero />
 
       <section id="story" className="story paper relative overflow-hidden" aria-labelledby="story-title">
         <div className="history-art"><MediaSlot slot="history" playOnce src="videos/history.mp4" poster={publicAsset("videos/posters/history.png")} label="Ілюстрація женьшеню та есенції" className="history-media" /></div>
         <h2 id="story-title">Женьшень у Кореї<br />цінують століттями</h2>
-        <img className="old-bracket" src={asset("46c8d.svg")} alt="" width="24" height="42" />
-        <p className="old-root">Старий корінь</p>
-        <img className="new-bracket" src={asset("599bb.svg")} alt="" width="23.1534" height="41.6283" />
-        <p className="new-formula">Нова формула</p>
+        <StoryLabels />
         <p className="story-description">Його корінь росте роками й здавна входить до головних рослин традиційної корейської медицини. У цій есенції — його вода та екстракти.</p>
       </section>
 
@@ -40,7 +39,7 @@ export default function Home() {
 
       <section className="texture relative overflow-hidden" aria-labelledby="texture-title">
         <MediaSlot slot="texture" src="videos/texture.mp4" poster={asset("9ac7c.png")} label="Легка водяниста текстура есенції" className="texture-media" />
-        <div className="texture-copy page-inset"><h2 id="texture-title">Легка водяниста текстура</h2><p>Розподіляється по шкірі<br />без відчуття важкості.</p></div>
+        <div className="texture-copy page-inset"><h2 id="texture-title">Легка водяниста текстура</h2></div>
         <a className="cta texture-cta" href="#purchase">Купити</a>
       </section>
 
@@ -49,6 +48,7 @@ export default function Home() {
       <section id="reviews" className="reviews" aria-labelledby="reviews-title">
         <h2 id="reviews-title">Відгуки покупців</h2>
         <Reviews reviews={reviews} />
+        <p className="reviews-note">Приклади відгуків</p>
       </section>
 
       <section id="faq" className="faq page-inset" aria-labelledby="faq-title">

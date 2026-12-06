@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import {chromium,webkit,expect} from '@playwright/test';
+const url=process.env.TEST_URL||'http://127.0.0.1:4182/beauty-of-joseon/';
+for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
+ const browser=await type.launch(name==='chrome'?{channel:'chrome',headless:true}:{headless:true});
+ try{
+  for(const [width,height] of [[320,568],[375,667],[390,844],[393,852],[430,932],[320,500],[390,650],[393,700]]){
+   const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+   await page.goto(url);await page.evaluate(()=>document.fonts.ready);
+   const box=await page.locator('.hero-cta').boundingBox();
+   assert(box.y>=64&&box.y+box.height<=height,`${name} ${width}x${height}: CTA ${JSON.stringify(box)}`);
+   assert.equal(await page.locator('.hero-media').evaluate(el=>getComputedStyle(el).objectFit),'contain');
+   assert(await page.locator('.hero-copy').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.site-header').getBoundingClientRect().bottom));
+   await page.locator('#faq').scrollIntoViewIfNeeded();
+   assert(await page.locator('.site-header').evaluate(el=>el.getBoundingClientRect().top===0));
+   assert(await page.locator('.menu-trigger').evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
+   await page.close();console.log(`${name} ${width}x${height}: Hero CTA, persistent header and overflow passed`);
+  }
+  const page=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url);await page.evaluate(()=>document.documentElement.style.scrollBehavior='auto');
+  await expect(page.locator('.hero')).toHaveAttribute('data-hero-visible','true',{timeout:8000});
+  const hero=page.locator('.hero-media');
+  assert.equal(await hero.getAttribute('loop'),null);
+  await page.locator('.menu-trigger').click();
+  await expect(page.locator('.flow-menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toHaveAttribute('data-menu-closing','true');
+  assert(await page.locator('dialog').evaluate(el=>el.open));
+  await expect(page.locator('dialog')).not.toBeVisible();
+  await page.locator('.menu-trigger').click();
+  await page.locator('.flow-menu-links a[href="#routine"]').click();
+  await expect(page.locator('dialog')).not.toBeVisible();
+  await page.waitForTimeout(400);
+  assert(await page.locator('#routine').evaluate(el=>el.getBoundingClientRect().top>=document.querySelector('.site-header').getBoundingClientRect().bottom));
+  await page.locator('#faq').scrollIntoViewIfNeeded();
+  const faq=page.locator('.faq-item').first(),summary=faq.locator('summary');
+  await summary.focus();await page.keyboard.press('Enter');
+  await expect(summary).toHaveAttribute('aria-expanded','true');await page.waitForTimeout(330);
+  assert((await faq.locator('.faq-answer').boundingBox()).height>20);
+  await page.keyboard.press('Enter');await expect(summary).toHaveAttribute('aria-expanded','false');
+  await expect(faq).not.toHaveAttribute('open','');
+  await summary.click();await page.waitForTimeout(330);
+  await faq.locator('.faq-answer p').evaluate(el=>el.append(' Додатковий текст для перевірки динамічної висоти.'.repeat(5)));
+  await page.waitForTimeout(350);assert((await faq.locator('.faq-answer').boundingBox()).height>160);
+  await page.locator('#story').scrollIntoViewIfNeeded();await page.waitForTimeout(1000);
+  assert(await page.locator('.story-label span').evaluateAll(nodes=>nodes.every(n=>+getComputedStyle(n).opacity===1)));
+  await page.locator('#reviews').scrollIntoViewIfNeeded();await page.locator('#story').scrollIntoViewIfNeeded();
+  assert(await page.locator('.story-label span').evaluateAll(nodes=>nodes.every(n=>+getComputedStyle(n).opacity===1)));
+  await expect(page.locator('.texture-copy p')).toHaveCount(0);
+  await expect(page.locator('.texture-copy h2')).toHaveText('Легка водяниста текстура');
+  await expect(page.locator('.review-prototype')).toHaveCount(0);
+  await expect(page.locator('.reviews-note')).toHaveText('Приклади відгуків');
+  await expect(page.locator('.review .stars')).toHaveCount(4);
+  const track=page.locator('.review-track');await track.focus();await page.keyboard.press('End');
+  await expect(page.locator('.review').last()).toHaveAttribute('data-active','true');
+  await page.locator('.cart-trigger').click();
+  await page.locator('.empty-cart .cta').click();
+  await page.locator('.purchase-cta').click();
+  await page.getByRole('button',{name:'Оформити замовлення',exact:true}).click();
+  await page.getByRole('button',{name:'Далі · до доставки',exact:true}).click();
+  await expect(page.locator('.field-error')).toHaveCount(4);
+  await page.locator('[name="fullName"]').fill('Олена Коваль');await page.locator('[name="phone"]').fill('+380501234567');
+  await page.locator('[name="email"]').fill('test@example.com');await page.locator('[name="consent"]').check();
+  await page.getByRole('button',{name:'Далі · до доставки',exact:true}).click();
+  const city=page.locator('[name="city"]'),branch=page.locator('[name="branch"]');
+  await expect(city).toHaveAttribute('placeholder','Оберіть місто');await expect(city).toHaveValue('');
+  await expect(branch).toHaveAttribute('placeholder','Оберіть відділення');await expect(branch).toHaveValue('');await expect(branch).toBeDisabled();
+  await page.getByRole('button',{name:'Далі · до оплати',exact:true}).click();await expect(city).toHaveAttribute('aria-invalid','true');
+  await city.fill('Київ');await expect(branch).toBeEnabled();await branch.fill('Відділення №12');
+  await page.getByRole('button',{name:'Далі · до оплати',exact:true}).click();await expect(page.locator('.flow-payment')).toBeVisible();
+  await page.keyboard.press('Escape');assert.deepEqual(errors,[]);
+  await page.close();console.log(`${name}: menu timing/anchor, FAQ keyboard/dynamic heights, brackets, reviews and delivery validation passed`);
+ }finally{await browser.close();}
+}

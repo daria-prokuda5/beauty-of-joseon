@@ -7,8 +7,9 @@ for(const width of [320,375,393,430]){
  await page.goto(process.env.TEST_URL||'http://127.0.0.1:4182/beauty-of-joseon/');
  await page.waitForFunction(()=>document.querySelector('#ingredients').classList.contains('ingredients-motion'));
  await expect(page.locator('.review .stars')).toHaveCount(4);
- await expect(page.locator('.review-prototype')).toHaveCount(2);
- const data=await page.locator('#ingredients').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,distance:Math.max(1000,el.querySelector('.ingredients-pin').offsetHeight*2)}));
+ await expect(page.locator('.review-prototype')).toHaveCount(0);
+ await expect(page.locator('.reviews-note')).toHaveText('Приклади відгуків');
+ const data=await page.locator('#ingredients').evaluate(el=>({top:el.getBoundingClientRect().top+scrollY-document.querySelector('.site-header').offsetHeight,distance:Math.max(1000,el.querySelector('.ingredients-pin').offsetHeight*2)}));
  for(const [progress,active] of [[0,0],[.5,1],[1,2],[.5,1],[0,0]]){
   await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),data.top+data.distance*progress);
   await expect(page.locator('#ingredients')).toHaveAttribute('data-active-ingredient',String(active));

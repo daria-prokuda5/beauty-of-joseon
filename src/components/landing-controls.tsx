@@ -1,5 +1,6 @@
 "use client";
 
+import {useEffect,useRef,useState} from "react";
 import { publicAsset } from "@/lib/assets";
 import { PRICE, money } from "@/lib/shop";
 import { QuantityControl, useShop } from "./shop-provider";
@@ -30,4 +31,29 @@ const faq = [
   ["Чи можна щодня?","Так, зазвичай есенцію використовують щодня вранці й увечері після очищення. У ранковому догляді не забувай про SPF."],
   ["Як наносити есенцію?","Нанеси кілька крапель на долоні або ватний диск і м’яко розподіли по обличчю. Не змивай. Потім нанеси сироватку або крем."],
 ];
-export function Faq(){return <div className="faq-list">{faq.map(([question,answer],index)=><details className={`faq-item faq-item-${index+1}`} key={question}><summary><span>{question}</span><img src={publicAsset("figma/4e161.svg")} alt="" width="24" height="24" /></summary><p>{answer}</p></details>)}</div>;}
+function FaqItem({question,answer,index}:{question:string;answer:string;index:number}){
+  const element=useRef<HTMLDetailsElement>(null);
+  const timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  const frame=useRef(0);
+  const [expanded,setExpanded]=useState(false);
+  const [enhanced,setEnhanced]=useState(false);
+  useEffect(()=>{setEnhanced(true);return()=>{clearTimeout(timer.current);cancelAnimationFrame(frame.current);};},[]);
+  const toggle=()=>{
+    clearTimeout(timer.current);cancelAnimationFrame(frame.current);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(expanded){
+      setExpanded(false);
+      if(reduced)element.current!.open=false;
+      else timer.current=setTimeout(()=>{if(element.current)element.current.open=false;},300);
+    }else{
+      element.current!.open=true;
+      if(reduced)setExpanded(true);
+      else frame.current=requestAnimationFrame(()=>{frame.current=requestAnimationFrame(()=>setExpanded(true));});
+    }
+  };
+  return <details ref={element} className={`faq-item faq-item-${index+1}`} data-expanded={expanded} data-enhanced={enhanced}>
+    <summary aria-expanded={enhanced?expanded:undefined} aria-controls={`faq-answer-${index}`} onClick={event=>{event.preventDefault();toggle();}}><span>{question}</span><img src={publicAsset("figma/4e161.svg")} alt="" width="24" height="24" /></summary>
+    <div className="faq-answer" id={`faq-answer-${index}`} aria-hidden={enhanced?!expanded:undefined}><div><p>{answer}</p></div></div>
+  </details>;
+}
+export function Faq(){return <div className="faq-list">{faq.map(([question,answer],index)=><FaqItem key={question} question={question} answer={answer} index={index} />)}</div>;}
