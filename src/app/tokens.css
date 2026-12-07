@@ -1,15 +1,17 @@
 :root {
-  --color-bg: #F8F4EC;
+  --color-bg: #FBF3EA;
   --color-surface: #FFFDF9;
-  --color-surface-soft: #E6E8DC;
-  --color-border: #DDD7C9;
-  --color-text: #1E201C;
-  --color-text-muted: #5E6158;
-  --color-primary: #2E4A40;
-  --color-primary-hover: #223930;
-  --color-on-primary: #FFFDF9;
-  --color-accent: #A8382E;
-  --color-backdrop: #1E201C59;
+  --color-section: #F6DCCB;
+  --color-surface-soft: #F2BBA5;
+  --color-highlight: #C9732A;
+  --color-border: #E3D0C2;
+  --color-text: #2B1D18;
+  --color-text-muted: #7A6558;
+  --color-primary: #5B2A1F;
+  --color-primary-hover: #7A3A2A;
+  --color-on-primary: #FBF3EA;
+  --color-accent: #C8372D;
+  --color-backdrop: #2B1D1859;
   /* These colors belong to the original media, not the UI palette. */
   --color-media-bg: #f3e7d9;
   --color-film-bg: #f2e8dd;

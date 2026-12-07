@@ -14,7 +14,7 @@ for(const [width,height] of [[320,852],[375,852],[393,852],[430,852],[768,852],[
   await page.goto(process.env.TEST_URL||'http://127.0.0.1:4173/beauty-of-joseon/',{waitUntil:'networkidle'});
   await page.evaluate(()=>document.fonts.ready);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  assert.equal(await page.locator('.purchase-cta').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(46, 74, 64)');
+  assert.equal(await page.locator('.purchase-cta').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(91, 42, 31)');
   assert(await page.locator('video').evaluateAll(videos=>videos.every(v=>getComputedStyle(v).filter==='none')));
   if(width===393 && height===852)await page.screenshot({path:'test-results/ui/home-393.png',fullPage:true});
   for(const panel of ['menu','cart','contacts','delivery','payment','review','complete']){

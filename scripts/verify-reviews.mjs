@@ -6,7 +6,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:4176/beauty-of-joseon/';
 const browser=await chromium.launch({channel:'chrome',headless:true});
 await mkdir('test-results/reviews',{recursive:true});
 const reports=[];
-const palette={'bg':'#F8F4EC','surface':'#FFFDF9','surface-soft':'#E6E8DC','border':'#DDD7C9','text':'#1E201C','text-muted':'#5E6158','primary':'#2E4A40','primary-hover':'#223930','on-primary':'#FFFDF9','accent':'#A8382E','backdrop':'#1E201C59'};
+const palette={'bg':'#FBF3EA','surface':'#FFFDF9','section':'#F6DCCB','surface-soft':'#F2BBA5','highlight':'#C9732A','border':'#E3D0C2','text':'#2B1D18','text-muted':'#7A6558','primary':'#5B2A1F','primary-hover':'#7A3A2A','on-primary':'#FBF3EA','accent':'#C8372D','backdrop':'#2B1D1859'};
 const rgb=hex=>hex.match(/[a-f\d]{2}/gi).slice(0,3).map(x=>parseInt(x,16));
 const blend=(front,back,alpha)=>front.map((c,i)=>c*alpha+back[i]*(1-alpha));
 const luminance=color=>color.map(c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;}).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
@@ -15,7 +15,7 @@ const bg=rgb(palette.bg),surface=rgb(palette.surface),text=rgb(palette.text),pri
 for(const [foreground,background] of [[text,bg],[rgb(palette['text-muted']),bg],[surface,primary],[blend(text,bg,.75),blend(surface,bg,.75)],[blend(surface,bg,.75),blend(primary,bg,.75)]])assert(contrast(foreground,background)>=4.5,'Text contrast below 4.5');
 for(const icon of ['02c85','8ebff','87c09','401b2','6f960','64e0b','4e161']){
   const svg=await readFile(`public/figma/${icon}.svg`,'utf8');
-  assert(svg.includes('#2E4A40')&&!/#(?:49372C|30231B|605349)/i.test(svg));
+  assert(svg.includes('#5B2A1F')&&!/#(?:2E4A40|223930)/i.test(svg));
 }
 try{
 // The desktop three-card layout is covered by verify-desktop.mjs.

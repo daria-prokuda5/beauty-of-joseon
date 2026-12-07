@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import {chromium,webkit,expect} from '@playwright/test';
 const url=process.env.TEST_URL||'http://127.0.0.1:4182/beauty-of-joseon/';
 for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
+ if(process.env.TEST_BROWSERS&&!process.env.TEST_BROWSERS.split(',').includes(name))continue;
  const browser=await type.launch(name==='chrome'?{channel:'chrome',headless:true}:{headless:true});
  try{
   for(const width of name==='chrome'?[1024,1280,1440,1536,1920]:[1024,1920]){
+   if(process.env.TEST_WIDTHS&&!process.env.TEST_WIDTHS.split(',').includes(String(width)))continue;
    const page=await browser.newPage({viewport:{width,height:900}});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(url,{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);

@@ -10,7 +10,7 @@ main { padding-top:var(--site-header-height); }
 .ingredients-motion .ingredients-pin { height:calc(100svh - var(--site-header-height)); }
 .texture-copy { padding-top:32px; }
 .texture h2 { height:auto; max-width:min(100%,290px); }
-.flow-field input::placeholder { color:#77796F; opacity:1; }
+.flow-field input::placeholder { color:var(--color-text-muted); opacity:1; }
 .flow-field input:disabled { cursor:not-allowed; background:var(--color-surface-soft); }
 .faq-item summary img { transition:transform 250ms ease-out; }
 .faq-item[open] summary img { transform:none; }
