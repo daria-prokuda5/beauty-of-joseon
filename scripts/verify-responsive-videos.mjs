@@ -17,7 +17,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
    if(name==='chrome')await expect.poll(()=>video.evaluate(v=>v.ended),{timeout:10000}).toBe(true);
    const b=await hero.boundingBox(),v=await video.boundingBox(),cta=await page.locator('.hero-cta').boundingBox();
    assert(Math.abs(b.x)<1&&Math.abs(b.width-width)<1);
-   if(isDesktop)await expect(hero).toHaveAttribute('data-hero-phase','final');
+   if(isDesktop)assert(Math.abs(v.width-width/2)<1);
    else assert(Math.abs(v.width-b.width)<1&&Math.abs(v.height-b.height)<1);
    assert(cta.y>=0&&cta.y+cta.height<=height+1);assert(await video.evaluate(v=>!v.loop&&v.muted&&v.playsInline&&getComputedStyle(v).objectFit==='cover'));
    await page.screenshot({path:`test-results/responsive-videos/${name}-hero-${width}.png`});

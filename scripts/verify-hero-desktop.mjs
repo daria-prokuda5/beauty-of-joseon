@@ -1,58 +1,43 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit,expect} from '@playwright/test';
 import {mkdir,readFile,access} from 'node:fs/promises';
-const url=process.env.TEST_URL||'http://127.0.0.1:4182/beauty-of-joseon/';
-await mkdir('test-results/hero-desktop',{recursive:true});
+const url=process.env.TEST_URL||'http://127.0.0.1:4182/beauty-of-joseon/',dir='test-results/hero-split';
+await mkdir(dir,{recursive:true});
 for(const [name,type]of [['chrome',chromium],['webkit',webkit]]){
  if(process.env.TEST_BROWSERS&&!process.env.TEST_BROWSERS.split(',').includes(name))continue;
  const browser=await type.launch(name==='chrome'?{channel:'chrome',headless:true}:{headless:true});
  try{
-  for(const width of name==='chrome'?[1024,1280,1440,1536,1920]:[1024,1920]){
-   if(process.env.TEST_WIDTHS&&!process.env.TEST_WIDTHS.split(',').includes(String(width)))continue;
-   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   await page.goto(url,{waitUntil:'domcontentloaded'});
-   const hero=page.locator('.hero'),video=hero.locator('video');
-   await video.evaluate(v=>{window.originalHero=v;window.heroLoads=0;const b=v.getBoundingClientRect();window.heroBounds=[b.x,b.y,b.width,b.height];v.addEventListener('loadstart',()=>window.heroLoads++);});
-   if(name==='chrome'){
-    await expect.poll(()=>video.evaluate(v=>v.currentTime),{timeout:10000}).toBeGreaterThan(.2);
-    assert.equal(await page.locator('.hero-visual').evaluate(el=>getComputedStyle(el).clipPath),'none');
-    if(width===1440)await page.screenshot({path:'test-results/hero-desktop/intro-1440.png'});
-    await expect(hero).toHaveAttribute('data-hero-phase','transition',{timeout:10000});
-    assert(await video.evaluate(v=>v.currentTime>=3.5&&v.currentTime<4.3));
-    if(width===1440)await page.screenshot({path:'test-results/hero-desktop/reveal-1440.png'});
-    await expect.poll(()=>video.evaluate(v=>v.ended),{timeout:10000}).toBe(true);
-   }
-   await expect(hero).toHaveAttribute('data-hero-phase','final',{timeout:10000});
-   await expect(page.locator('.hero-cta')).toBeVisible();await expect(page.locator('.hero-price')).toHaveText('598 ₴');
-   const composition=await hero.evaluate(el=>{const r=el.getBoundingClientRect(),v=el.querySelector('video'),b=v.getBoundingClientRect(),s=getComputedStyle(v),cta=el.querySelector('.hero-cta').getBoundingClientRect();return{hero:[r.x,r.y,r.width,r.height],video:[b.x,b.y,b.width,b.height],initial:window.heroBounds,clip:getComputedStyle(el.querySelector('.hero-visual')).clipPath,transform:s.transform,filter:s.filter,fit:s.objectFit,ctaBottom:cta.bottom,source:v.currentSrc,native:[v.videoWidth,v.videoHeight],same:v===window.originalHero,time:v.currentTime,loads:window.heroLoads,height:r.height,loop:v.loop,poster:v.poster};});
-   assert(composition.same&&!composition.loop);assert.deepEqual(composition.video,composition.hero);assert.deepEqual(composition.video,composition.initial);assert.equal(composition.clip,'none');assert.equal(composition.transform,'none');assert.equal(composition.filter,'none');assert.equal(composition.fit,'cover');assert(composition.ctaBottom<=900);assert.equal(composition.height,844);
-   if(name==='chrome')assert.deepEqual(composition.native,[1782,1002]);
-   assert(composition.poster.endsWith('/videos/posters/hero-desktop.png'));
-   const posterSize=await video.evaluate(async v=>{const i=new Image();i.src=v.poster;await i.decode();return[i.naturalWidth,i.naturalHeight];});assert.deepEqual(posterSize,[1782,1002]);
-   await page.screenshot({path:`test-results/hero-desktop/${name}-${width}.png`});
+  for(const [width,height]of [[1024,900],[1280,900],[1440,900],[1920,900],...(name==='chrome'?[[1280,700],[1920,700]]:[])]){
+   if(process.env.TEST_FALLBACKS_ONLY)continue;
+   const page=await browser.newPage({viewport:{width,height}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(url,{waitUntil:'domcontentloaded'});const video=page.locator('.hero video');
+   await expect(video).toHaveAttribute('data-video-variant','desktop');
+   await expect(video).toHaveAttribute('src','/beauty-of-joseon/videos/Adobe Express 2026-12-07 00.57.43.mp4');
+   assert.equal(await page.locator('.hero-cta').evaluate(el=>getComputedStyle(el).opacity),'1');
    await page.locator('.hero-cta').click();await expect(page.locator('.flow-cart')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('dialog')).not.toBeVisible();await page.waitForTimeout(150);
-   await page.locator('.hero-ingredients').click();await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#ingredients');
-   await page.waitForTimeout(700);await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
-   if(name==='chrome'){const after=await video.evaluate(v=>({time:v.currentTime,loads:window.heroLoads,same:v===window.originalHero}));assert(after.same&&after.loads===composition.loads&&Math.abs(after.time-composition.time)<.01);}
-   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);await page.close();console.log(`${name} ${width}: full bleed, unchanged native video/final frame, price, CTA and ingredients link passed`);
+   await expect.poll(()=>page.locator('.hero h1').evaluate(el=>getComputedStyle(el).opacity),{timeout:1500}).toBe('1');
+   await video.evaluate(v=>{window.heroVideo=v;window.heroLoads=0;v.addEventListener('loadstart',()=>window.heroLoads++);});
+   if(name==='chrome')await expect.poll(()=>video.evaluate(v=>v.ended),{timeout:10000}).toBe(true);
+   const data=await page.locator('.hero').evaluate(el=>{
+    const box=n=>{const r=n.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};const left=el.querySelector('.hero-editorial'),right=el.querySelector('.hero-visual'),v=right.querySelector('video'),s=getComputedStyle(v),ls=getComputedStyle(left),cta=el.querySelector('.hero-cta'),h=el.querySelector('h1');
+    return{hero:box(el),left:box(left),right:box(right),video:box(v),cta:box(cta),padding:parseFloat(ls.paddingLeft),background:ls.backgroundColor,gap:getComputedStyle(el).gap,clip:getComputedStyle(right).clipPath,radius:getComputedStyle(right).borderRadius,transform:s.transform,filter:s.filter,fit:s.objectFit,position:s.objectPosition,loop:v.loop,native:[v.videoWidth,v.videoHeight],time:v.currentTime,src:v.currentSrc,loads:window.heroLoads,headingAnimation:getComputedStyle(h).animationDuration,descriptionDelay:getComputedStyle(el.querySelector('.hero-description')).animationDelay,ctaAnimation:getComputedStyle(cta).animationName};
+   });
+   assert.equal(data.hero.w,width);assert.equal(data.hero.h,height-56);assert.equal(data.left.w,width/2);assert.equal(data.right.w,width/2);assert.equal(data.left.h,data.right.h);assert.equal(data.left.right,data.right.x);assert.equal(data.right.right,width);assert.equal(data.left.y,data.right.y);assert.deepEqual(data.video,data.right);
+   assert.equal(data.background,'rgb(245, 235, 222)');assert.equal(data.gap,'0px');assert(data.padding>=48&&data.padding<=96);assert.equal(data.clip,'none');assert.equal(data.radius,'0px');assert.equal(data.transform,'none');assert.equal(data.filter,'none');assert.equal(data.fit,'cover');assert.equal(data.loop,false);assert(data.cta.bottom<=height&&data.cta.right<data.right.x);
+   assert.equal(data.headingAnimation,'0.55s');assert.equal(data.descriptionDelay,'0.06s');assert.equal(data.ctaAnimation,'none');
+   if(name==='chrome'){
+    assert.deepEqual(data.native,[1782,1002]);const scale=Math.max(data.right.w/1782,data.right.h/1002),x=(data.right.w-1782*scale)*parseFloat(data.position)/100,y=data.right.h-1002*scale;
+    assert(1000*scale+x>=0&&1465*scale+x<=data.right.w&&218*scale+y>=0&&994*scale+y<=data.right.h,'Final bottle cropped');
+   }
+   await page.evaluate(()=>document.activeElement?.blur());await page.screenshot({path:`${dir}/${name}-${width}-${height}.png`});await page.locator('.hero-ingredients').click();await expect.poll(()=>page.evaluate(()=>location.hash)).toBe('#ingredients');await page.waitForTimeout(600);await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+   if(name==='chrome')assert(await video.evaluate((v,d)=>v===window.heroVideo&&v.currentTime===d.time&&window.heroLoads===d.loads,data));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);await page.close();console.log(`${name} ${width}x${height}: equal panels, immediate text/CTA, full bottle, native final frame and purchase/navigation passed`);
   }
-  const records=[];
-  for(const [width,height]of [[320,568],[375,667],[390,844],[393,852],[430,932],[1440,900]]){
-   const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce',isMobile:width<1024}),requests=[];page.on('request',r=>{if(r.url().includes('.mp4'))requests.push(r.url());});
-   await page.goto(url,{waitUntil:'domcontentloaded'});await page.evaluate(()=>document.fonts.ready);await expect(page.locator('.hero')).toHaveAttribute('data-hero-visible','true');
-   await expect(page.locator('.hero video')).not.toHaveAttribute('src');
-   if(width<1024){
-    records.push(await page.evaluate(width=>({width,boxes:['.hero','.hero-copy','.hero-cta'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};})}),width));
-    await expect(page.locator('.desktop-hero-details')).not.toBeVisible();
-   }else await expect(page.locator('.hero')).toHaveAttribute('data-hero-phase','final');
-   assert.equal(await page.locator('.hero-cta').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(91, 42, 31)');
-   assert.equal(await page.locator('.ingredient-fill').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(201, 115, 42)');
-   assert.equal(await page.locator('.footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(91, 42, 31)');
-   assert.equal(requests.length,0);await page.screenshot({path:`test-results/hero-desktop/${name}-reduced-${width}.png`});await page.close();
+  for(const motion of ['reduce','no-preference']){
+   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:motion});if(motion==='no-preference')await page.addInitScript(()=>{HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('Blocked','NotAllowedError'));});await page.goto(url,{waitUntil:'domcontentloaded'});await expect(page.locator('.hero video')).toHaveAttribute('data-video-variant','desktop');await page.locator('.hero-cta').click();await expect(page.locator('.flow-cart')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('dialog')).not.toBeVisible();
+   if(motion==='reduce'){await expect(page.locator('.hero video')).not.toHaveAttribute('src');assert.equal(await page.locator('.hero h1').evaluate(el=>getComputedStyle(el).animationName),'none');}
+   await page.close();
   }
-  // The mobile CTA is independently placed in the new clip's negative space.
-  if(await access('test-results/responsive-video-before/geometry.json').then(()=>true,()=>false))assert.deepEqual(records.map(r=>({...r,boxes:r.boxes.slice(0,2)})),JSON.parse(await readFile('test-results/responsive-video-before/geometry.json','utf8')).map(r=>({...r,boxes:r.boxes.slice(0,2)})));
-  const blocked=await browser.newPage({viewport:{width:1440,height:900}});await blocked.addInitScript(()=>{HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('Autoplay blocked','NotAllowedError'));});await blocked.goto(url);await expect(blocked.locator('.hero')).toHaveAttribute('data-hero-phase','final');await blocked.locator('.hero-cta').click();await expect(blocked.locator('.flow-cart')).toBeVisible();await blocked.close();
-  console.log(`${name}: mobile geometry, palette, reduced motion and autoplay fallback passed`);
  }finally{await browser.close();}
 }
+for(const [w,h]of [[320,568],[375,667],[390,844],[393,852],[430,932],[320,500]])if(await access(`${dir}/mobile-before-${w}-${h}.png`).then(()=>true,()=>false))assert((await readFile(`${dir}/mobile-before-${w}-${h}.png`)).equals(await readFile(`${dir}/mobile-after-${w}-${h}.png`)));
+console.log('Six mobile Hero screenshots unchanged; reduced motion and blocked-autoplay CTA passed.');

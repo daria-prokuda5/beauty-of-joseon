@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit,expect} from '@playwright/test';
-import {mkdir,readFile,access} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 const url=process.env.TEST_URL||'http://127.0.0.1:4182/beauty-of-joseon/';
 const dir='test-results/mobile-hero-fix';await mkdir(dir,{recursive:true});
 // Conservative outline of the bottle in the unchanged 724x1236 final frame.
@@ -32,13 +32,8 @@ for(const [name,type]of [['chrome',chromium],['webkit',webkit]]){
    assert(data.poster.endsWith('hero-mobile.webp'));assert.deepEqual(errors,[]);await page.screenshot({path:`${dir}/${name}-${width}-${height}${safe?'-safe':''}.png`});
    await page.locator('.hero-cta').click();await expect(page.locator('.flow-cart')).toBeVisible();await page.close();console.log(`${name} ${width}x${height}${safe?' simulated safe areas':''}: original typography, framing, text/bottle clearance and CTA passed`);
   }
-  // Desktop pixels must remain identical to the pre-fix version.
-  if(name==='chrome'&&!process.env.TEST_CHROME_INTERACTIONS_ONLY)for(const width of [1440,1920]){
-   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});await page.goto(url);await page.evaluate(()=>document.fonts.ready);const png=await page.locator('.hero').screenshot({path:`${dir}/desktop-after-${width}.png`});
-   if(await access(`${dir}/desktop-before-${width}.png`).then(()=>true,()=>false))assert(png.equals(await readFile(`${dir}/desktop-before-${width}.png`)),'Desktop changed');await page.close();
-  }
   const page=await browser.newPage({viewport:{width:1440,height:900}});await page.goto(url,{waitUntil:'domcontentloaded'});
-  await expect(page.locator('.hero')).toHaveAttribute('data-hero-phase',name==='chrome'?'transition':'final',{timeout:10000});await page.setViewportSize({width:393,height:852});
+  await expect(page.locator('.hero video')).toHaveAttribute('data-video-variant','desktop');await page.waitForTimeout(200);await page.setViewportSize({width:393,height:852});
   await expect(page.locator('.hero video')).toHaveAttribute('data-video-variant','mobile');await expect(page.locator('.hero-cta')).toBeVisible();
   await expect.poll(()=>page.locator('.hero-cta').evaluate(el=>getComputedStyle(el).transform)).toBe('none');await page.close();
   console.log(`${name}: no desktop animation styles leak into mobile`);
