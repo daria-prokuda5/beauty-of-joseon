@@ -42,7 +42,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),requests=[];
    page.on('request',r=>{if(r.url().includes('.mp4'))requests.push(r.url());});await page.goto(url);
    await expect(page.locator('.hero')).toHaveAttribute('data-hero-visible','true');await expect(page.locator('.hero video')).not.toHaveAttribute('src');
-   await expect(page.locator('.hero video')).toHaveAttribute('poster',new RegExp(`hero-${width>=1024?'desktop':'mobile'}\\.webp$`));
+   await expect(page.locator('.hero video')).toHaveAttribute('poster',new RegExp(`hero-${width>=1024?'desktop\\.png':'mobile\\.webp'}$`));
    await page.locator('.texture').scrollIntoViewIfNeeded();await expect(page.locator('.texture video')).not.toHaveAttribute('src');assert.equal(requests.length,0);await page.close();
   }
   const blocked=await browser.newPage({viewport:{width:390,height:844}});
