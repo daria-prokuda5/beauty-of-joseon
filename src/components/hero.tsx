@@ -45,13 +45,14 @@ export function Hero(){
       const preference=()=>{if(reduced.matches)finish();};
       if(reduced.matches||video.ended||video.error)finish();else progress();
       video.addEventListener('timeupdate',progress);section.addEventListener('hero-fallback',finish);reduced.addEventListener('change',preference);
-      return()=>{timeline.kill();video.removeEventListener('timeupdate',progress);section.removeEventListener('hero-fallback',finish);reduced.removeEventListener('change',preference);delete section.dataset.heroPhase;};
+      // Clear the desktop fromTo start styles too, including a mid-reveal resize.
+      return()=>{video.removeEventListener('timeupdate',progress);section.removeEventListener('hero-fallback',finish);reduced.removeEventListener('change',preference);gsap.set([...lines,...details],{clearProps:'transform,translate,rotate,scale,opacity,visibility'});delete section.dataset.heroPhase;};
     },section);
     return()=>media.revert();
   },[]);
   return <section ref={root} className="hero relative" data-hero-visible={visible} aria-labelledby="hero-title">
     <div className="hero-visual"><MediaSlot slot="hero" playOnce src="videos/Adobe Express 2026-12-07 00.20.10.mp4" poster={publicAsset("videos/posters/hero-mobile.webp")} desktopSrc="videos/Adobe Express 2026-12-07 00.57.43.mp4" desktopPoster={publicAsset("videos/posters/hero-desktop.png")} label="Есенція Beauty of Joseon з женьшенем" className="hero-media" /></div>
-    <div className="hero-copy page-inset hero-reveal"><h1 id="hero-title"><span className="hero-line"><span>Женьшень </span></span><span className="hero-line"><span>для шкіри</span></span></h1><p className="hero-description hero-stagger">Легка есенція для щоденного<br />зволоження.</p><p className="product-identity hero-stagger">Ginseng Essence Water · 150 мл</p><div className="desktop-hero-details"><p className="hero-benefit hero-stagger">Для щоденного догляду · без липкості</p><p className="hero-price hero-stagger">{money(PRICE)}</p></div></div>
+    <div className="hero-copy page-inset hero-reveal"><h1 id="hero-title"><span className="mobile-hero-heading">Женьшень для шкіри</span><span className="desktop-hero-heading"><span className="hero-line"><span>Женьшень </span></span><span className="hero-line"><span>для шкіри</span></span></span></h1><p className="hero-description hero-stagger">Легка есенція для щоденного<br />зволоження.</p><p className="product-identity hero-stagger">Ginseng Essence Water · 150 мл</p><div className="desktop-hero-details"><p className="hero-benefit hero-stagger">Для щоденного догляду · без липкості</p><p className="hero-price hero-stagger">{money(PRICE)}</p></div></div>
     <div className="hero-actions"><button type="button" className="cta hero-cta hero-reveal hero-stagger" onClick={buyNow}>Купити</button><a className="hero-ingredients hero-reveal hero-stagger" href="#ingredients" onClick={event=>{event.preventDefault();history.pushState(null,'','#ingredients');document.getElementById('ingredients')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}}>Склад</a></div>
   </section>;
 }

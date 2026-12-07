@@ -1,0 +1,20 @@
+/* Mobile baseline: 1e6da65, before the desktop heading/animation wrappers. */
+@media(max-width:599px) {
+  .hero { height:calc(100svh - var(--site-header-height)); min-height:0; padding:clamp(16px,3svh,28px) 0 max(20px,env(safe-area-inset-bottom,0px)); }
+  .hero .hero-copy { width:100%; max-width:none; margin:0; padding:0 20px; }
+  .hero h1 { font-size:clamp(26px,7.63vw,30px); line-height:1.2; letter-spacing:normal; min-height:0; }
+  .hero-description { font-size:14px; line-height:21px; margin-top:5px; }
+  .hero .product-identity { font-size:13px; line-height:19px; margin-top:8px; }
+  /* The latest vertical clip leaves its lower-right corner free of the bottle. */
+  .hero .hero-cta { left:auto; right:20px; top:auto; bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 12px)); transform:none; width:clamp(120px,38vw,144px); }
+}
+@media(max-width:599px) and (max-height:700px) {
+  .hero { padding-top:12px; }
+  .hero h1 { font-size:clamp(25px,7.2vw,28px); }
+  .hero-description { font-size:13px; line-height:18px; margin-top:4px; }
+  .hero .product-identity { font-size:12px; line-height:17px; margin-top:4px; }
+}
+@media(max-width:599px) and (max-height:560px) {
+  .hero .hero-media { object-position:center 60%; background-position:center 60%; }
+  .hero .hero-cta { width:clamp(112px,32vw,144px); }
+}

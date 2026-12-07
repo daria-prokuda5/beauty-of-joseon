@@ -50,7 +50,8 @@ for(const [name,type]of [['chrome',chromium],['webkit',webkit]]){
    assert.equal(await page.locator('.footer').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(91, 42, 31)');
    assert.equal(requests.length,0);await page.screenshot({path:`test-results/hero-desktop/${name}-reduced-${width}.png`});await page.close();
   }
-  if(await access('test-results/responsive-video-before/geometry.json').then(()=>true,()=>false))assert.deepEqual(records,JSON.parse(await readFile('test-results/responsive-video-before/geometry.json','utf8')));
+  // The mobile CTA is independently placed in the new clip's negative space.
+  if(await access('test-results/responsive-video-before/geometry.json').then(()=>true,()=>false))assert.deepEqual(records.map(r=>({...r,boxes:r.boxes.slice(0,2)})),JSON.parse(await readFile('test-results/responsive-video-before/geometry.json','utf8')).map(r=>({...r,boxes:r.boxes.slice(0,2)})));
   const blocked=await browser.newPage({viewport:{width:1440,height:900}});await blocked.addInitScript(()=>{HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('Autoplay blocked','NotAllowedError'));});await blocked.goto(url);await expect(blocked.locator('.hero')).toHaveAttribute('data-hero-phase','final');await blocked.locator('.hero-cta').click();await expect(blocked.locator('.flow-cart')).toBeVisible();await blocked.close();
   console.log(`${name}: mobile geometry, palette, reduced motion and autoplay fallback passed`);
  }finally{await browser.close();}

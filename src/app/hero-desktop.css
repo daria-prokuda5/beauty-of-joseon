@@ -1,6 +1,10 @@
 .hero-visual,.hero-actions,.hero-line,.hero-line>span { display:contents; }
 .desktop-hero-details,.hero-ingredients { display:none; }
+.mobile-hero-heading { display:contents; }
+.desktop-hero-heading { display:none; }
 @media(min-width:1024px) {
+  .mobile-hero-heading { display:none; }
+  .desktop-hero-heading { display:contents; }
   main>.hero { background:var(--color-bg); }
   .hero-visual { display:block; position:absolute; inset:0; overflow:hidden; background:#f9ddc5; }
   .hero .hero-media { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center bottom; }
