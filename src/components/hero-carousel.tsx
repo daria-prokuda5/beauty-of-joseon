@@ -9,7 +9,7 @@ const photos=[
   ['secondphoto.png','Флакон есенції серед коренів женьшеню'],
   ['thirdphoto.png','Есенція з женьшенем та відображенням флакона'],
 ] as const;
-const duration=5000;
+const duration=3500;
 
 export function HeroCarousel(){
   const [enabled,setEnabled]=useState(false),[reduced,setReduced]=useState(true);
@@ -46,6 +46,7 @@ export function HeroCarousel(){
     if(!loaded.current.has(next))return;
     setSlide(old=>({index:next,revision:old.revision+1}));setAnnouncement(`Фото ${next+1} із ${photos.length}`);
   }
+  const rotationLabel=reduced?'Автопоказ вимкнено: зменшення руху':paused?'Відновити автопоказ':'Призупинити автопоказ';
   if(!enabled)return null;
   return <div className="hero-photo-carousel" role="region" aria-roledescription="карусель" aria-label="Фотографії Ginseng Essence Water" tabIndex={0}
     data-slide={slide.index} data-running={running} data-ready={ready} data-reduced={reduced}
@@ -60,11 +61,14 @@ export function HeroCarousel(){
       onLoad={event=>{const img=event.currentTarget;void img.decode().catch(()=>{}).then(()=>{if(!img.isConnected)return;loaded.current.add(index);if(loaded.current.size===photos.length)setReady(true);});}} />)}
     <button className="hero-photo-arrow hero-photo-previous" type="button" aria-label="Попереднє фото" onClick={()=>select(slide.index-1)}><ControlIcon name="back" /></button>
     <button className="hero-photo-arrow hero-photo-next" type="button" aria-label="Наступне фото" onClick={()=>select(slide.index+1)}><ControlIcon name="back" /></button>
-    <nav className="hero-photo-progress" aria-label="Вибір фото">{photos.map(([file],index)=><button type="button" key={file} aria-label={`Фото ${index+1} із ${photos.length}`} aria-current={slide.index===index?'true':undefined} onClick={()=>select(index)}><i aria-hidden="true"><span ref={el=>{fills.current[index]=el;}} /></i></button>)}</nav>
-    <button className="hero-photo-play" type="button" disabled={reduced} aria-pressed={!paused&&!reduced}
-      aria-label={reduced?'Автопоказ вимкнено: зменшення руху':paused?'Увімкнути автопоказ':'Призупинити автопоказ'} onClick={()=>setPaused(value=>!value)}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">{paused||reduced?<path d="m8 5 11 7-11 7Z" />:<path d="M8 5v14M16 5v14" />}</svg>
-    </button>
+    <nav className="hero-photo-progress" aria-label="Вибір фото">{photos.map(([file],index)=>{
+      const active=slide.index===index,label=`Фото ${index+1} із ${photos.length}${active?`. ${rotationLabel}`:''}`;
+      return <button type="button" key={file} aria-label={label} title={label} aria-current={active?'true':undefined}
+        aria-pressed={active?paused||reduced:undefined} aria-disabled={active&&reduced?'true':undefined}
+        onClick={()=>{if(!active)select(index);else if(!reduced)setPaused(value=>!value);}}>
+        <i aria-hidden="true"><span ref={el=>{fills.current[index]=el;}} /></i>
+      </button>;
+    })}</nav>
     <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
   </div>;
 }
