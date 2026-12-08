@@ -33,7 +33,7 @@ for(const [name,type]of [['chrome',chromium],['webkit',webkit]]){
    await page.locator('.hero-cta').click();await expect(page.locator('.flow-cart')).toBeVisible();await page.close();console.log(`${name} ${width}x${height}${safe?' simulated safe areas':''}: original typography, framing, text/bottle clearance and CTA passed`);
   }
   const page=await browser.newPage({viewport:{width:1440,height:900}});await page.goto(url,{waitUntil:'domcontentloaded'});
-  await expect(page.locator('.hero video')).toHaveAttribute('data-video-variant','desktop');await page.waitForTimeout(200);await page.setViewportSize({width:393,height:852});
+  await expect(page.locator('.hero-photo-carousel')).toBeVisible();await page.waitForTimeout(200);await page.setViewportSize({width:393,height:852});
   await expect(page.locator('.hero video')).toHaveAttribute('data-video-variant','mobile');await expect(page.locator('.hero-cta')).toBeVisible();
   await expect.poll(()=>page.locator('.hero-cta').evaluate(el=>getComputedStyle(el).transform)).toBe('none');await page.close();
   console.log(`${name}: no desktop animation styles leak into mobile`);

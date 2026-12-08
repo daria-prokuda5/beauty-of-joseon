@@ -1,6 +1,10 @@
 import { stat } from 'node:fs/promises';
 
 const missing = [];
+for(const file of ['firstphoto.png','secondphoto.png','thirdphoto.png']){
+  const path=`public/images/${file}`;
+  if(!(await stat(path).catch(()=>null))?.size)missing.push(path);
+}
 for(const file of ['kling_20261206_VIDEO_Create_a_s_1319_0.mp4','routine-scrub.mp4','posters/hero-new.png',
   'Adobe Express 2026-12-07 00.57.43.mp4','Adobe Express 2026-12-07 00.28.27.mp4','Adobe Express 2026-12-07 00.20.10.mp4',
   'posters/hero-desktop.png','posters/hero-mobile.webp','posters/texture-desktop.webp']){

@@ -12,9 +12,10 @@ type MediaSlotProps = {
   playOnce?: boolean;
   desktopSrc?: string;
   desktopPoster?: string;
+  mobileOnly?: boolean;
 };
 
-export function MediaSlot({ poster, label, slot, className = "", src, playOnce = false, desktopSrc, desktopPoster }: MediaSlotProps) {
+export function MediaSlot({ poster, label, slot, className = "", src, playOnce = false, desktopSrc, desktopPoster, mobileOnly = false }: MediaSlotProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const started = useRef(false);
   const finished = useRef(false);
@@ -23,19 +24,20 @@ export function MediaSlot({ poster, label, slot, className = "", src, playOnce =
   // prevents even a brief autoplay before the motion preference is available.
   const [motionAllowed, setMotionAllowed] = useState(false);
   const [desktopViewport,setDesktopViewport]=useState<boolean|null>(null);
-  const sourceReady=!desktopSrc||desktopViewport!==null;
+  const responsive=!!desktopSrc||mobileOnly;
+  const sourceReady=mobileOnly?desktopViewport===false:!desktopSrc||desktopViewport!==null;
   const activeSrc=desktopSrc&&desktopViewport?desktopSrc:src;
-  const activePoster=desktopSrc?(desktopViewport===null?undefined:desktopViewport?desktopPoster:poster):poster;
+  const activePoster=mobileOnly?(desktopViewport===false?poster:undefined):desktopSrc?(desktopViewport===null?undefined:desktopViewport?desktopPoster:poster):poster;
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const viewport=window.matchMedia('(min-width:1024px)');
-    const updatePreference = () => {setMotionAllowed(!preference.matches);setDesktopViewport(desktopSrc?viewport.matches:false);};
+    const updatePreference = () => {setMotionAllowed(!preference.matches);setDesktopViewport(responsive?viewport.matches:false);};
     updatePreference();
     preference.addEventListener("change", updatePreference);
-    if(desktopSrc)viewport.addEventListener('change',updatePreference);
+    if(responsive)viewport.addEventListener('change',updatePreference);
     return () => {preference.removeEventListener("change", updatePreference);viewport.removeEventListener('change',updatePreference);};
-  }, [desktopSrc]);
+  }, [desktopSrc, responsive]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -86,11 +88,11 @@ export function MediaSlot({ poster, label, slot, className = "", src, playOnce =
     return () => { observer.disconnect(); video.pause(); };
   }, [motionAllowed, slot, playOnce, activeSrc, sourceReady]);
 
-  const posterStyle=desktopSrc?{'--poster-mobile':`url("${poster}")`,'--poster-desktop':`url("${desktopPoster}")`} as CSSProperties:undefined;
-  return <video ref={videoRef} className={`media-slot ${className}${desktopSrc?' responsive-video':''}`} poster={activePoster} style={posterStyle} aria-label={label}
+  const posterStyle=responsive?{'--poster-mobile':`url("${poster}")`,'--poster-desktop':desktopPoster?`url("${desktopPoster}")`:'none'} as CSSProperties:undefined;
+  return <video ref={videoRef} className={`media-slot ${className}${responsive?' responsive-video':''}`} poster={activePoster} style={posterStyle} aria-label={label}
     src={motionAllowed&&sourceReady ? publicAsset(activeSrc) : undefined}
-    data-video-variant={desktopSrc?(desktopViewport===null?'pending':desktopViewport?'desktop':'mobile'):undefined}
-    data-video-slot={slot} preload={slot === "hero" && motionAllowed ? "auto" : "none"}
+    data-video-variant={responsive?(desktopViewport===null?'pending':desktopViewport?(mobileOnly?'disabled':'desktop'):'mobile'):undefined}
+    data-video-slot={slot} preload={slot === "hero" && motionAllowed && sourceReady ? "auto" : "none"}
     autoPlay={motionAllowed&&sourceReady && slot === "hero" && !(finished.current&&previousSrc.current===activeSrc)}
     onEnded={playOnce ? () => { finished.current = true; } : undefined}
     playsInline muted loop={!playOnce} controls={false} disablePictureInPicture disableRemotePlayback />;

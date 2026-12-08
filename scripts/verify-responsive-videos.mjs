@@ -8,6 +8,7 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
  const browser=await type.launch(name==='chrome'?{channel:'chrome',headless:true}:{headless:true});
  try{
   for(const [width,height] of name==='chrome'?[[1024,900],[1280,900],[1440,900],[1920,900],[320,568],[375,667],[390,844],[393,852],[430,932]]:[[1024,900],[1920,900],[390,844]]){
+   if(width>=1024)continue; // Desktop photography is covered by verify-hero-carousel.mjs.
    const page=await browser.newPage({viewport:{width,height},hasTouch:width<1024,isMobile:width<1024}),requests=[],errors=[];
    page.on('request',r=>{if(r.url().includes('.mp4'))requests.push(decodeURI(r.url()));});page.on('pageerror',e=>errors.push(e.message));
    await page.goto(url,{waitUntil:'domcontentloaded'});const hero=page.locator('.hero'),video=hero.locator('video'),isDesktop=width>=1024;
@@ -42,7 +43,8 @@ for(const [name,type] of [['chrome',chromium],['webkit',webkit]]){
    const page=await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'}),requests=[];
    page.on('request',r=>{if(r.url().includes('.mp4'))requests.push(r.url());});await page.goto(url);
    await expect(page.locator('.hero')).toHaveAttribute('data-hero-visible','true');await expect(page.locator('.hero video')).not.toHaveAttribute('src');
-   await expect(page.locator('.hero video')).toHaveAttribute('poster',new RegExp(`hero-${width>=1024?'desktop\\.png':'mobile\\.webp'}$`));
+   if(width<1024)await expect(page.locator('.hero video')).toHaveAttribute('poster',/hero-mobile\.webp$/);
+   else await expect(page.locator('.hero-photo-carousel')).toBeVisible();
    await page.locator('.texture').scrollIntoViewIfNeeded();await expect(page.locator('.texture video')).not.toHaveAttribute('src');assert.equal(requests.length,0);await page.close();
   }
   const blocked=await browser.newPage({viewport:{width:390,height:844}});
